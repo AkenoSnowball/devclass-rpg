@@ -1,99 +1,91 @@
-import { ImageResponse } from '@vercel/og'
-import { calculate } from '../src/logic/classCalculator'
-import { decode, empty } from '../src/logic/shareUrl'
-import { BRANCHES, maxPoints } from '../src/data/skills'
-import type { Branch } from '../src/types/rpg.types'
+const BRANCH_ORDER = [
+  'front', 'front', 'front', 'front', 'front',
+  'back', 'back', 'back', 'back', 'back',
+  'data', 'data', 'data', 'data', 'data',
+  'ops', 'ops', 'ops', 'ops', 'ops',
+  'front', 'front', 'front', 'back', 'back', 'data', 'ops',
+] as const
 
-export const config = { runtime: 'edge' }
+type Branch = 'front' | 'back' | 'data' | 'ops'
 
-export default async function handler(request: Request) {
-  const { searchParams } = new URL(request.url)
-  const levels = decode(searchParams.get('h') ?? '') ?? empty()
-  const r = calculate(levels)
+const META: Record<Branch, { stat: string; color: string; max: number }> = {
+  front: { stat: 'Carisma', color: '#ff7ac8', max: 24 },
+  back: { stat: 'Fuerza', color: '#ff6b4a', max: 21 },
+  data: { stat: 'Inteligencia', color: '#6cc8ff', max: 18 },
+  ops: { stat: 'Agilidad', color: '#9dff6b', max: 18 },
+}
 
-  const bars = (Object.keys(BRANCHES) as Branch[]).map((b) => ({
-    type: 'div',
-    props: {
-      style: { display: 'flex', alignItems: 'center', gap: '16px', fontSize: '22px', marginBottom: '14px' },
-      children: [
-        { type: 'span', props: { style: { width: '170px', color: '#eafff8' }, children: BRANCHES[b].stat } },
-        {
-          type: 'div',
-          props: {
-            style: { display: 'flex', width: '320px', height: '22px', background: '#031215', borderRadius: '6px' },
-            children: {
-              type: 'div',
-              props: {
-                style: {
-                  width: `${Math.round((r.points[b] / maxPoints(b)) * 100)}%`,
-                  height: '100%',
-                  background: BRANCHES[b].color,
-                  borderRadius: '6px',
-                },
-              },
-            },
-          },
+const CLASSES = [
+  { name: 'Aprendiz', req: [] as Branch[], color: '#c9d6d3', motto: 'Toda leyenda empieza con un Hola mundo.' },
+  { name: 'Mago', req: ['front'] as Branch[], color: '#d77bff', motto: 'Conjura interfaces de la nada.' },
+  { name: 'Guerrero', req: ['back'] as Branch[], color: '#ff6b4a', motto: 'Aguanta cualquier petición.' },
+  { name: 'Alquimista', req: ['data'] as Branch[], color: '#4ad8ff', motto: 'Convierte datos en oro.' },
+  { name: 'Ingeniero', req: ['ops'] as Branch[], color: '#b7e34a', motto: 'Si se hace dos veces, se automatiza.' },
+  { name: 'Paladín', req: ['front', 'back'] as Branch[], color: '#ffd23f', motto: 'Protege ambos lados de la API.' },
+  { name: 'Caballero Arcano', req: ['back', 'data'] as Branch[], color: '#7d8bff', motto: 'Forja lógica y consultas.' },
+  { name: 'Ilusionista', req: ['front', 'data'] as Branch[], color: '#ff8fb1', motto: 'Hace que los datos se vean.' },
+  { name: 'Explorador', req: ['front', 'ops'] as Branch[], color: '#4ee6a8', motto: 'Diseña y despliega sin ayuda.' },
+  { name: 'Centinela', req: ['back', 'ops'] as Branch[], color: '#ff9d2e', motto: 'Vigila producción de noche.' },
+  { name: 'Artificiero', req: ['data', 'ops'] as Branch[], color: '#35d0c0', motto: 'Mueve datos a toda máquina.' },
+  { name: 'Leyenda', req: ['front', 'back', 'data', 'ops'] as Branch[], color: '#fff1a8', motto: 'El stack entero te obedece.' },
+]
+
+function evalHero(code: string) {
+  const points: Record<Branch, number> = { front: 0, back: 0, data: 0, ops: 0 }
+  if (/^h-[0-3]+$/.test(code)) {
+    BRANCH_ORDER.forEach((b, i) => {
+      points[b] += Number(code[i + 2] ?? 0)
+    })
+  }
+  const total = points.front + points.back + points.data + points.ops
+  const hero =
+    CLASSES.filter((c) => c.req.every((b) => points[b] >= 5) && (c.name !== 'Leyenda' || total >= 28)).sort(
+      (a, b) => b.req.length - a.req.length || b.req.reduce((s, k) => s + points[k], 0) - a.req.reduce((s, k) => s + points[k], 0),
+    )[0] ?? CLASSES[0]
+  const level = 1 + Math.floor(total / 3)
+  const stars = Math.min(5, 1 + Math.floor((total + hero.req.length * 3) / 10))
+  return { points, hero, level, stars }
+}
+
+export default {
+  async fetch(request: Request) {
+    try {
+      const code = new URL(request.url).searchParams.get('h') ?? ''
+      const { points, hero, level, stars } = evalHero(code)
+      const bars = (['front', 'back', 'data', 'ops'] as Branch[])
+        .map((b, idx) => {
+          const y = 315 + idx * 54
+          const w = Math.round((points[b] / META[b].max) * 340)
+          return `
+            <text x="64" y="${y + 20}" fill="#eafff8" font-family="monospace" font-size="22">${META[b].stat}</text>
+            <rect x="255" y="${y}" width="340" height="24" rx="6" fill="#031215"/>
+            <rect x="255" y="${y}" width="${w}" height="24" rx="6" fill="${META[b].color}"/>
+            <text x="612" y="${y + 20}" fill="#eafff8" font-family="monospace" font-size="22">${points[b]}/${META[b].max}</text>`
+        })
+        .join('')
+
+      const svg = `<svg xmlns="http://w3.org" width="1200" height="630" viewBox="0 0 1200 630">
+        <rect width="1200" height="630" fill="#06262b"/>
+        <rect x="14" y="14" width="1172" height="602" rx="24" fill="none" stroke="${hero.color}" stroke-width="12"/>
+        <text x="64" y="88" fill="#ffd23f" font-family="monospace" font-size="26" font-weight="bold">DEVCLASS RPG</text>
+        <text x="64" y="164" fill="${hero.color}" font-family="monospace" font-size="58" font-weight="bold">${hero.name}</text>
+        <text x="64" y="218" fill="#ffd23f" font-family="monospace" font-size="28">Nivel ${level}  ·  ${'★'.repeat(stars)}</text>
+        <text x="64" y="268" fill="#c9e8e0" font-family="monospace" font-size="22">${hero.motto}</text>
+        ${bars}
+        <rect x="760" y="64" width="376" height="502" rx="24" fill="#0a3a3d" stroke="${hero.color}" stroke-width="6"/>
+        <text x="948" y="310" text-anchor="middle" fill="${hero.color}" font-family="monospace" font-size="130">★</text>
+        <text x="948" y="430" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="24" font-weight="bold">devclass-rpg</text>
+        <text x="948" y="470" text-anchor="middle" fill="#9fe3d2" font-family="monospace" font-size="18">Descubre tu clase</text>
+      </svg>`
+
+      return new Response(svg, {
+        headers: {
+          'Content-Type': 'image/svg+xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
         },
-        { type: 'span', props: { style: { color: '#eafff8' }, children: `${r.points[b]}/${maxPoints(b)}` } },
-      ],
-    },
-  }))
-
-  return new ImageResponse(
-    {
-      type: 'div',
-      props: {
-        style: {
-          width: '1200px',
-          height: '630px',
-          display: 'flex',
-          background: '#06262b',
-          color: '#eafff8',
-          padding: '48px',
-          border: `14px solid ${r.hero.color}`,
-          fontFamily: 'monospace',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        },
-        children: [
-          {
-            type: 'div',
-            props: {
-              style: { display: 'flex', flexDirection: 'column', width: '64%' },
-              children: [
-                { type: 'span', props: { style: { fontSize: '24px', color: '#ffd23f', marginBottom: '14px' }, children: 'DEVCLASS RPG' } },
-                { type: 'span', props: { style: { fontSize: '56px', fontWeight: 700, color: r.hero.color, marginBottom: '12px' }, children: r.hero.name } },
-                { type: 'span', props: { style: { fontSize: '28px', color: '#ffd23f', marginBottom: '16px' }, children: `Nivel ${r.level}  ·  ${'★'.repeat(r.stars)}` } },
-                { type: 'span', props: { style: { fontSize: '22px', color: '#c9e8e0', marginBottom: '28px' }, children: r.hero.motto } },
-                ...bars,
-              ],
-            },
-          },
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '32%',
-                height: '100%',
-                background: '#0a3a3d',
-                borderRadius: '24px',
-                border: `6px solid ${r.hero.color}`,
-                padding: '24px',
-              },
-              children: [
-                { type: 'span', props: { style: { fontSize: '96px', color: r.hero.color, marginBottom: '24px' }, children: '★' } },
-                { type: 'span', props: { style: { fontSize: '22px', color: '#ffd23f', textAlign: 'center' }, children: 'devclass-rpg' } },
-                { type: 'span', props: { style: { fontSize: '18px', color: '#9fe3d2', marginTop: '8px' }, children: 'Descubre tu clase' } },
-              ],
-            },
-          },
-        ],
-      },
-    } as never,
-    { width: 1200, height: 630 },
-  )
+      })
+    } catch (err) {
+      return new Response(String(err), { status: 500 })
+    }
+  },
 }
