@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CharacterSheet } from './components/CharacterSheet'
@@ -60,4 +61,7 @@ function App() {
     </main>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<>
+    <App />
+    <Analytics />
+  </>)
