@@ -8,7 +8,7 @@ import { CollectionModal } from './components/CollectionModal'
 import { MobileHud } from './components/MobileHud'
 import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
-import { empty, encode, isVisit, load, loadOwn, save } from './logic/shareUrl'
+import { buildShareUrl, empty, encode, isVisit, load, loadOwn, save } from './logic/shareUrl'
 import { cardBlob, download } from './logic/exportCard'
 import { loadDiscovered, registerDiscovered } from './logic/collection'
 import { trackEvent } from './logic/telemetry'
@@ -33,7 +33,7 @@ function App() {
     }
   }, [r.hero.name, visit])
 
-  const url = () => `${location.origin}${location.pathname}?h=${encode(levels)}`
+  const url = () => buildShareUrl(levels)
 
   const createMine = () => {
     trackEvent('create_mine', { fromHero: r.hero.name })

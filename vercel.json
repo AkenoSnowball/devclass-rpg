@@ -1,8 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "has": [{ "type": "query", "key": "h" }],
+      "source": "/share",
       "destination": "/api/share"
     }
   ]

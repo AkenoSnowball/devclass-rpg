@@ -14,7 +14,10 @@ function readRawCode(): string {
   return location.hash.slice(1)
 }
 
-/** Un enlace compartido tiene prioridad, pero no pisa lo guardado hasta que edites. */
+export function buildShareUrl(l: Levels): string {
+  return `${location.origin}/share?h=${encode(l)}`
+}
+
 export function load(): Levels {
   const shared = decode(readRawCode())
   if (shared) return shared
@@ -33,7 +36,7 @@ export function save(l: Levels) {
     /* sin almacenamiento */
   }
   try {
-    history.replaceState(null, '', `${location.pathname}?h=${code}`)
+    history.replaceState(null, '', `/?h=${code}`)
   } catch {
     /* vista restringida */
   }
@@ -47,7 +50,6 @@ export function loadOwn(): Levels {
   }
 }
 
-/** Verdadero si el enlace abierto es el héroe de otra persona. */
 export function isVisit() {
   const shared = decode(readRawCode())
   return !!shared && encode(shared) !== encode(loadOwn())
