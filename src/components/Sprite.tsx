@@ -27,18 +27,38 @@ const ITEMS: Record<string, string[]> = {
   flask: ['...', '.w.', '.w.', 'wgw', 'ggg', 'ggg', 'www'],
 }
 
+const CAPE = ['', '', '', '', '', '', '', '..rr........rr..', '.rrr........rrr.', '.rrr........rrr.', 'rrrr........rrrr', 'rrrr........rrrr', 'rrrr........rrrr', 'rrr..........rrr', 'rr............rr']
+const CAPED = ['Mago', 'Paladín', 'Caballero Arcano', 'Ilusionista', 'Leyenda']
+
 export function Sprite({ color, name }: { color: string; name: string }) {
   const item = ['Mago', 'Ilusionista', 'Leyenda'].includes(name) ? 'staff'
     : ['Alquimista', 'Ingeniero', 'Artificiero'].includes(name) ? 'flask' : 'sword'
-  const pal: Record<string, string> = { k: '#0b2226', h: color, s: '#ffcf9e', c: color, g: '#ffd23f', b: '#7a4a2b', w: '#e8fbff' }
-  const px = (rows: string[], dx: number, dy: number) => rows.flatMap((r, y) => [...r].map((ch, x) =>
-    pal[ch] && <rect key={`${dx}-${x}-${y}`} x={x + dx} y={y + dy} width="1.03" height="1.03" fill={pal[ch]} />))
+  const pal: Record<string, string> = { k: '#0b2226', h: color, s: '#ffcf9e', c: color, g: '#ffd23f', b: '#7a4a2b', w: '#e8fbff', r: '#a3264f' }
+  // Se componen las capas en una rejilla para calcular contorno y sombreado
+  const grid: string[][] = Array.from({ length: 18 }, () => Array(21).fill(''))
+  const layer = (rows: string[], dx: number, dy: number) => rows.forEach((row, y) =>
+    [...row].forEach((ch, x) => { if (pal[ch]) grid[y + dy][x + dx] = ch }))
+  if (CAPED.includes(name)) layer(CAPE, 1, 1)
+  layer(BODY, 1, 1)
+  layer(HATS[name] ?? [], 1, 1)
+  layer(ITEMS[item], 16, 4)
+  const at = (x: number, y: number) => grid[y]?.[x] ?? ''
+  const rect = (key: string, x: number, y: number, fill: string, opacity = 1) =>
+    <rect key={key} x={x} y={y} width="1.03" height="1.03" fill={fill} opacity={opacity} />
+  const cells = grid.flatMap((row, y) => row.flatMap((ch, x) => {
+    const id = `${x}-${y}`
+    if (!ch) return at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1) ? [rect(id, x, y, '#04141a')] : []
+    const out = [rect(id, x, y, pal[ch])]
+    if (ch !== 'k') {
+      if (!at(x + 1, y) || !at(x, y + 1)) out.push(rect(id + 'd', x, y, '#000', 0.28))
+      else if (!at(x - 1, y) || !at(x, y - 1)) out.push(rect(id + 'l', x, y, '#fff', 0.35))
+    }
+    return out
+  }))
   return (
-    <svg viewBox="0 0 19 16" shapeRendering="crispEdges" className="w-full" role="img" aria-label={name}>
-      {px(BODY, 0, 0)}
-      <g opacity=".3">{px(BODY.slice(1, 4), 0, 1)}</g>
-      {px(HATS[name] ?? [], 0, 0)}
-      {px(ITEMS[item], 15, 3)}
+    <svg data-sprite viewBox="0 0 21 18" shapeRendering="crispEdges" className="w-full" role="img" aria-label={name}>
+      <ellipse cx="9" cy="16.8" rx="7" ry="1" fill="#000" opacity=".4" />
+      {cells}
     </svg>
   )
 }
