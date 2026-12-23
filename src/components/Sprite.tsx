@@ -4,17 +4,29 @@ const BODY = [
   '...kskssksk.....', '....ksssssk.....', '...kkcccccckk...', '..kccccggcccck..', '..ksk cccc ksk..',
   '..kk.kggggk.kk..', '....kcccccck....', '....kcck.kcck...', '....kbbk.kbbk...', '...kbbbk.kbbbk..', '................',
 ]
-// Tocados por clase, dibujados encima de la cabeza
+
+// Tocados únicos para las 12 clases, dibujados encima de la cabeza
 const HATS: Record<string, string[]> = {
+  Aprendiz: ['................', '.....wwwww......', '....wgggggw.....'],
   Mago: ['.......hh.......', '......hhhh......', '.....hhgghh.....', '...hhhhhhhhhh...'],
   Guerrero: ['...w.......w....', '...ww.kkk.ww....', '....wwwwwww.....'],
+  Alquimista: ['......ggg.......', '....kkwwwkk.....', '...kwwk.kwwk....'],
+  Ingeniero: ['.....ggggg......', '....ggggggg.....', '...kwwk.kwwk....'],
   'Paladín': ['........g.......', '.......ggg......', '.....wwwgwww....', '....wwwwwwww....'],
+  'Caballero Arcano': ['...w...g...w....', '...ww.hhh.ww....', '....hhhhhhh.....'],
+  Ilusionista: ['......g.g.......', '.....hhhhh......', '....hhwgwhh.....'],
+  Explorador: ['......g.........', '.....hhhhh......', '...hhhhhhhhh....'],
+  Centinela: ['.....kkkkk......', '....kwwwwwk.....', '....kwgwgwk.....'],
+  Artificiero: ['....g.....g.....', '....kkwwwkk.....', '...kggk.kggk....'],
+  Leyenda: ['....g..g..g.....', '....ggggggg.....', '....gwgwgwg.....', '....ggggggg.....'],
 }
+
 const ITEMS: Record<string, string[]> = {
   staff: ['.g.', 'ggg', '.g.', '.b.', '.b.', '.b.', '.b.', '.b.', '.b.'],
   sword: ['.w.', '.w.', '.w.', '.w.', '.w.', 'ggg', '.b.', '.g.'],
   flask: ['...', '.w.', '.w.', 'wgw', 'ggg', 'ggg', 'www'],
 }
+
 export function Sprite({ color, name }: { color: string; name: string }) {
   const item = ['Mago', 'Ilusionista', 'Leyenda'].includes(name) ? 'staff'
     : ['Alquimista', 'Ingeniero', 'Artificiero'].includes(name) ? 'flask' : 'sword'

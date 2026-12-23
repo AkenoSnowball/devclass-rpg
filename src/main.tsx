@@ -1,15 +1,17 @@
 import { Analytics } from '@vercel/analytics/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CharacterSheet } from './components/CharacterSheet'
 import { SkillTree } from './components/SkillTree'
 import { EvolutionPath } from './components/EvolutionPath'
 import { CollectionModal } from './components/CollectionModal'
+import { MobileHud } from './components/MobileHud'
 import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
 import { empty, encode, isVisit, load, loadOwn, save } from './logic/shareUrl'
 import { cardBlob, download } from './logic/exportCard'
 import { loadDiscovered, registerDiscovered } from './logic/collection'
+import { trackEvent } from './logic/telemetry'
 import { sfx } from './logic/sound'
 import './index.css'
 
@@ -21,6 +23,7 @@ function App() {
   const [muted, setMuted] = useState(sfx.isMuted)
   const [discovered, setDiscovered] = useState(loadDiscovered)
   const [showDex, setShowDex] = useState(false)
+  const cardRef = useRef<HTMLDivElement>(null)
 
   const r = calculate(levels)
 
@@ -30,8 +33,10 @@ function App() {
     }
   }, [r.hero.name, visit])
 
-  const url = () => `${location.origin}${location.pathname}#${encode(levels)}`
+  const url = () => `${location.origin}${location.pathname}?h=${encode(levels)}`
+
   const createMine = () => {
+    trackEvent('create_mine', { fromHero: r.hero.name })
     history.replaceState(null, '', location.pathname)
     setLevels(loadOwn())
     setVisit(false)
@@ -40,9 +45,13 @@ function App() {
   const image = async (share: boolean) => {
     try {
       const file = await cardBlob(r, url())
-      if (share && navigator.canShare?.({ files: [file] }))
+      if (share && navigator.canShare?.({ files: [file] })) {
+        trackEvent('share_image', { hero: r.hero.name })
         await navigator.share({ files: [file], text: `Soy ${r.hero.name} en DevClass RPG`, url: url() })
-      else download(file)
+      } else {
+        trackEvent('download_image', { hero: r.hero.name })
+        download(file)
+      }
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setMsg('No se pudo crear la imagen')
     }
@@ -69,6 +78,7 @@ function App() {
   }
 
   const share = async () => {
+    trackEvent('share_link', { hero: r.hero.name })
     try {
       await navigator.clipboard.writeText(url())
       setMsg('Enlace copiado')
@@ -77,8 +87,18 @@ function App() {
     }
   }
 
+  const shareLinkedIn = () => {
+    trackEvent('share_linkedin', { hero: r.hero.name })
+    open(`https://linkedin.com{encodeURIComponent(url())}`, '_blank', 'noopener')
+  }
+
+  const jumpToCard = () => {
+    handleSummon()
+    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <main className="mx-auto max-w-5xl p-4">
+    <main className="mx-auto max-w-5xl p-4 pb-24 md:pb-6">
       <div className="my-4 flex flex-wrap items-center justify-between gap-2">
         <button className="btn alt !py-2 !px-3" onClick={() => setShowDex(true)}>
           Grimorio {discovered.length}/{CLASSES.length}
@@ -92,7 +112,7 @@ function App() {
       <p className="mb-6 text-center">Toca una tecnología para subir su dominio (1 a 3 estrellas) y luego invoca tu héroe.</p>
 
       <div className="grid items-start gap-6 md:grid-cols-[300px_1fr]">
-        <div className="space-y-3 md:sticky md:top-4">
+        <div ref={cardRef} className="space-y-3 md:sticky md:top-4">
           <CharacterSheet r={r} summons={summons} />
           <button className="btn w-full" onClick={handleSummon}>Invocar héroe</button>
           {visit ? (
@@ -102,7 +122,7 @@ function App() {
               <button className="btn alt" onClick={() => image(false)}>Descargar</button>
               <button className="btn alt" onClick={() => image(true)}>Enviar</button>
               <button className="btn alt" onClick={share}>Copiar enlace</button>
-              <button className="btn alt" onClick={() => open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url())}`, '_blank', 'noopener')}>LinkedIn</button>
+              <button className="btn alt" onClick={shareLinkedIn}>LinkedIn</button>
               <button className="btn alt col-span-2" onClick={() => update(empty())}>Reiniciar</button>
             </div>
           )}
@@ -115,6 +135,7 @@ function App() {
         </div>
       </div>
 
+      <MobileHud r={r} onJump={jumpToCard} />
       {showDex && <CollectionModal discovered={discovered} currentHero={r.hero.name} onClose={() => setShowDex(false)} />}
     </main>
   )
