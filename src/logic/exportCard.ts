@@ -1,17 +1,23 @@
 import type { calculate } from './classCalculator'
 /** Dibuja una carta de 1080x1350 usando el sprite que está en pantalla. */
 export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
-  const svg = document.querySelector('.card svg')!.cloneNode(true) as SVGElement
-  svg.setAttribute('width', '760'); svg.setAttribute('height', '640')
-  const img = new Image()
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg))
-  await Promise.all([img.decode(), document.fonts.load('40px "Press Start 2P"')])
+  const load = async (selector: string, width: number, height: number) => {
+    const svg = document.querySelector(selector)!.cloneNode(true) as SVGElement
+    svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height))
+    const img = new Image()
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg))
+    await img.decode()
+    return img
+  }
+  const [scene, sprite] = await Promise.all([load('.card [data-scene]', 920, 700), load('.card [data-sprite]', 735, 630)])
+  await document.fonts.load('40px "Press Start 2P"')
   const c = document.createElement('canvas')
   c.width = 1080; c.height = 1350
   const x = c.getContext('2d')!
   x.fillStyle = '#0a3a3d'; x.fillRect(0, 0, 1080, 1350)
   x.strokeStyle = r.hero.color; x.lineWidth = 36; x.strokeRect(18, 18, 1044, 1314)
-  x.drawImage(img, 160, 190)
+  x.drawImage(scene, 80, 170)
+  x.drawImage(sprite, 180, 225)
   x.textAlign = 'center'
   const text = (t: string, y: number, size: number, color = '#eafff8') => {
     x.fillStyle = color; x.font = `${size}px "Press Start 2P", monospace`; x.fillText(t, 540, y, 960)
