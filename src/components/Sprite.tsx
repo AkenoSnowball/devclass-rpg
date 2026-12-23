@@ -4,6 +4,12 @@ const BODY = [
   '...kskssksk.....', '....ksssssk.....', '...kkcccccckk...', '..kccccggcccck..', '..ksk cccc ksk..',
   '..kk.kggggk.kk..', '....kcccccck....', '....kcck.kcck...', '....kbbk.kbbk...', '...kbbbk.kbbbk..', '................',
 ]
+// Tocados por clase, dibujados encima de la cabeza
+const HATS: Record<string, string[]> = {
+  Mago: ['.......hh.......', '......hhhh......', '.....hhgghh.....', '...hhhhhhhhhh...'],
+  Guerrero: ['...w.......w....', '...ww.kkk.ww....', '....wwwwwww.....'],
+  'Paladín': ['........g.......', '.......ggg......', '.....wwwgwww....', '....wwwwwwww....'],
+}
 const ITEMS: Record<string, string[]> = {
   staff: ['.g.', 'ggg', '.g.', '.b.', '.b.', '.b.', '.b.', '.b.', '.b.'],
   sword: ['.w.', '.w.', '.w.', '.w.', '.w.', 'ggg', '.b.', '.g.'],
@@ -19,6 +25,7 @@ export function Sprite({ color, name }: { color: string; name: string }) {
     <svg viewBox="0 0 19 16" shapeRendering="crispEdges" className="w-full" role="img" aria-label={name}>
       {px(BODY, 0, 0)}
       <g opacity=".3">{px(BODY.slice(1, 4), 0, 1)}</g>
+      {px(HATS[name] ?? [], 0, 0)}
       {px(ITEMS[item], 15, 3)}
     </svg>
   )
