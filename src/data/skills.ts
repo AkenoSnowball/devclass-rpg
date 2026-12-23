@@ -11,6 +11,15 @@ const list: [Branch, string][] = [
   ['data', 'SQL,MySQL,PostgreSQL,MongoDB,Redis'],
   ['ops', 'Git,Linux,Docker,CI/CD,Cloud'],
 ]
-// El orden importa: los códigos para compartir dependen de él. Añade nuevas solo al final.
-export const SKILLS: Skill[] = list.flatMap(([branch, names]) =>
-  names.split(',').map((name) => ({ id: name, name, branch })))
+// Los códigos compartidos guardan posiciones: no toques `list`.
+// Las tecnologías nuevas van SIEMPRE al final de `extra`.
+const extra: [Branch, string][] = [
+  ['front', 'Vue'], ['front', 'Angular'], ['front', 'Tailwind'],
+  ['back', 'Go'], ['back', 'Spring Boot'], ['data', 'Firebase'], ['ops', 'Kubernetes'],
+]
+const toSkill = (branch: Branch, name: string): Skill => ({ id: name, name, branch })
+export const SKILLS: Skill[] = [
+  ...list.flatMap(([b, names]) => names.split(',').map((n) => toSkill(b, n))),
+  ...extra.map(([b, n]) => toSkill(b, n)),
+]
+export const maxPoints = (b: Branch) => SKILLS.filter((s) => s.branch === b).length * 3

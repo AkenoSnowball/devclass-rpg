@@ -1,5 +1,5 @@
 import { Sprite } from './Sprite'
-import { BRANCHES } from '../data/skills'
+import { BRANCHES, maxPoints } from '../data/skills'
 import { calculate } from '../logic/classCalculator'
 import type { Branch } from '../types/rpg.types'
 export function CharacterSheet({ r, summons }: { r: ReturnType<typeof calculate>; summons: number }) {
@@ -16,8 +16,8 @@ export function CharacterSheet({ r, summons }: { r: ReturnType<typeof calculate>
       <p className="mt-1 text-sm opacity-80">{r.hero.motto}</p>
       {(Object.keys(BRANCHES) as Branch[]).map((b) => (
         <div key={b} className="mt-2 text-xs">
-          <div className="flex justify-between"><span>{BRANCHES[b].stat}</span><span>{r.points[b]}/15</span></div>
-          <div className="h-2 bg-black/40"><div className="h-full transition-all duration-500" style={{ width: `${(r.points[b] / 15) * 100}%`, background: BRANCHES[b].color }} /></div>
+          <div className="flex justify-between"><span>{BRANCHES[b].stat}</span><span>{r.points[b]}/{maxPoints(b)}</span></div>
+          <div className="h-2 bg-black/40"><div className="h-full transition-all duration-500" style={{ width: `${(r.points[b] / maxPoints(b)) * 100}%`, background: BRANCHES[b].color }} /></div>
         </div>
       ))}
     </div>
