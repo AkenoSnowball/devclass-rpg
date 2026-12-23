@@ -1,24 +1,42 @@
-import { Analytics } from '@vercel/analytics/react';
-import { useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CharacterSheet } from './components/CharacterSheet'
 import { SkillTree } from './components/SkillTree'
 import { EvolutionPath } from './components/EvolutionPath'
+import { CollectionModal } from './components/CollectionModal'
+import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
 import { empty, encode, isVisit, load, loadOwn, save } from './logic/shareUrl'
 import { cardBlob, download } from './logic/exportCard'
+import { loadDiscovered, registerDiscovered } from './logic/collection'
+import { sfx } from './logic/sound'
 import './index.css'
+
 function App() {
   const [levels, setLevels] = useState(load)
   const [summons, setSummons] = useState(0)
   const [msg, setMsg] = useState('')
   const [visit, setVisit] = useState(isVisit)
+  const [muted, setMuted] = useState(sfx.isMuted)
+  const [discovered, setDiscovered] = useState(loadDiscovered)
+  const [showDex, setShowDex] = useState(false)
+
   const r = calculate(levels)
+
+  useEffect(() => {
+    if (!visit) {
+      setDiscovered((prev) => (prev.includes(r.hero.name) ? prev : registerDiscovered(r.hero.name)))
+    }
+  }, [r.hero.name, visit])
+
   const url = () => `${location.origin}${location.pathname}#${encode(levels)}`
   const createMine = () => {
     history.replaceState(null, '', location.pathname)
-    setLevels(loadOwn()); setVisit(false)
+    setLevels(loadOwn())
+    setVisit(false)
   }
+
   const image = async (share: boolean) => {
     try {
       const file = await cardBlob(r, url())
@@ -29,20 +47,57 @@ function App() {
       if ((e as Error).name !== 'AbortError') setMsg('No se pudo crear la imagen')
     }
   }
-  const update = (next: number[]) => { setLevels(next); save(next); setMsg('') }
-  const share = async () => {
-    try { await navigator.clipboard.writeText(url()); setMsg('Enlace copiado') }
-    catch { setMsg('Copia la dirección de la barra del navegador') }
+
+  const update = (next: number[]) => {
+    const nextCalc = calculate(next)
+    if (nextCalc.hero.req.length > r.hero.req.length) sfx.classUp()
+    setLevels(next)
+    save(next)
+    setMsg('')
   }
+
+  const handleCycle = (i: number) => {
+    if (visit) return
+    const nextLvl = (levels[i] + 1) % 4
+    sfx.skillUp(nextLvl)
+    update(levels.map((v, j) => (j === i ? nextLvl : v)))
+  }
+
+  const handleSummon = () => {
+    sfx.summon()
+    setSummons((s) => s + 1)
+  }
+
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(url())
+      setMsg('Enlace copiado')
+    } catch {
+      setMsg('Copia la dirección de la barra del navegador')
+    }
+  }
+
   return (
     <main className="mx-auto max-w-5xl p-4">
-      <h1 className="pixel my-4 text-center text-xl text-amber-300">DevClass RPG</h1>
+      <div className="my-4 flex flex-wrap items-center justify-between gap-2">
+        <button className="btn alt !py-2 !px-3" onClick={() => setShowDex(true)}>
+          Grimorio {discovered.length}/{CLASSES.length}
+        </button>
+        <h1 className="pixel text-center text-xl text-amber-300">DevClass RPG</h1>
+        <button className="btn alt !py-2 !px-3" onClick={() => setMuted(sfx.toggleMute())}>
+          SFX: {muted ? 'OFF' : 'ON'}
+        </button>
+      </div>
+
       <p className="mb-6 text-center">Toca una tecnología para subir su dominio (1 a 3 estrellas) y luego invoca tu héroe.</p>
+
       <div className="grid items-start gap-6 md:grid-cols-[300px_1fr]">
         <div className="space-y-3 md:sticky md:top-4">
           <CharacterSheet r={r} summons={summons} />
-          <button className="btn w-full" onClick={() => setSummons(summons + 1)}>Invocar héroe</button>
-          {visit ? <button className="btn alt w-full" onClick={createMine}>Crea tu héroe</button> : (
+          <button className="btn w-full" onClick={handleSummon}>Invocar héroe</button>
+          {visit ? (
+            <button className="btn alt w-full" onClick={createMine}>Crea tu héroe</button>
+          ) : (
             <div className="grid grid-cols-2 gap-2">
               <button className="btn alt" onClick={() => image(false)}>Descargar</button>
               <button className="btn alt" onClick={() => image(true)}>Enviar</button>
@@ -53,15 +108,21 @@ function App() {
           )}
           <p role="status" className="text-center text-sm">{msg}</p>
         </div>
+
         <div className="space-y-4">
-          <SkillTree levels={levels} onCycle={(i) => !visit && update(levels.map((v, j) => (j === i ? (v + 1) % 4 : v)))} />
+          <SkillTree levels={levels} onCycle={handleCycle} />
           <EvolutionPath r={r} levels={levels} />
         </div>
       </div>
+
+      {showDex && <CollectionModal discovered={discovered} currentHero={r.hero.name} onClose={() => setShowDex(false)} />}
     </main>
   )
 }
-createRoot(document.getElementById('root')!).render(<>
+
+createRoot(document.getElementById('root')!).render(
+  <>
     <App />
     <Analytics />
-  </>)
+  </>,
+)
