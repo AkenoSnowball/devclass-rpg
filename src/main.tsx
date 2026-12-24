@@ -53,12 +53,26 @@ function App() {
   const startDuel = () => {
     const foe = visit ? levels : rival
     if (!foe) return
-    setBattle(createBattleState(visit ? loadOwn() : levels, foe))
+    const nextBattle = createBattleState(visit ? loadOwn() : levels, foe)
+    trackEvent('duel_started', { playerHero: nextBattle.player.name, enemyHero: nextBattle.enemy.name })
+    setBattle(nextBattle)
     setTimeout(() => arenaRef.current?.scrollIntoView({ behavior: 'smooth' }))
   }
 
   const handleBattleAction = (action: ActionId) => {
-    setBattle((prev) => (prev ? playTurn(prev, action) : null))
+    setBattle((prev) => {
+      if (!prev || prev.winnerId) return prev
+      const next = playTurn(prev, action)
+      if (!prev.winnerId && next.winnerId) {
+        trackEvent('duel_finished', {
+          result: next.winnerId,
+          turns: next.turn,
+          playerHero: next.player.name,
+          enemyHero: next.enemy.name,
+        })
+      }
+      return next
+    })
   }
 
   const image = async (share: boolean) => {
