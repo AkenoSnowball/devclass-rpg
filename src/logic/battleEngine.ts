@@ -178,3 +178,52 @@ export function simulateBalance(builds: Record<string, Levels>, matchesPerPair =
   const winRates = Object.fromEntries(names.map((n) => [n, Number(((wins[n] / games[n]) * 100).toFixed(1))]))
   return { winRates, avgTurns: Number((totalTurns / totalMatches).toFixed(1)) }
 }
+
+export interface BattleState {
+  player: Fighter
+  enemy: Fighter
+  turn: number
+  winnerId: string | null
+  log: TurnLog[]
+}
+
+export function createBattleState(playerLevels: Levels, enemyLevels: Levels): BattleState {
+  return {
+    player: createFighter('player', playerLevels),
+    enemy: createFighter('enemy', enemyLevels),
+    turn: 1,
+    winnerId: null,
+    log: [],
+  }
+}
+
+export function playTurn(state: BattleState, action: ActionId, rng: () => number = Math.random): BattleState {
+  if (state.winnerId || state.player.hp <= 0 || state.enemy.hp <= 0) return state
+
+  const player: Fighter = { ...state.player, cooldowns: { ...state.player.cooldowns } }
+  const enemy: Fighter = { ...state.enemy, cooldowns: { ...state.enemy.cooldowns } }
+  const nextLog = [...state.log]
+
+  const enemyAction = chooseAction(enemy, player, rng)
+  const queue: [Fighter, Fighter, ActionId][] =
+    player.spd >= enemy.spd
+      ? [[player, enemy, action], [enemy, player, enemyAction]]
+      : [[enemy, player, enemyAction], [player, enemy, action]]
+
+  for (const [actor, target, act] of queue) {
+    if (player.hp <= 0 || enemy.hp <= 0) break
+    const chosen = actor.id === player.id && actor.cooldowns[act] > 0 ? 'strike' : act
+    nextLog.push(executeAction(actor, target, chosen, state.turn, rng))
+  }
+
+  const winnerId =
+    enemy.hp <= 0 ? player.id : player.hp <= 0 ? enemy.id : state.turn >= 30 ? 'draw' : null
+
+  return {
+    player,
+    enemy,
+    turn: winnerId ? state.turn : state.turn + 1,
+    winnerId,
+    log: nextLog,
+  }
+}
