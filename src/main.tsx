@@ -130,7 +130,7 @@ function App() {
         </div>
 
         <div className="space-y-4">
-          <SkillTree levels={levels} onCycle={handleCycle} />
+          <SkillTree levels={levels} onCycle={handleCycle} readOnly={visit} />
           <EvolutionPath r={r} levels={levels} />
         </div>
       </div>
