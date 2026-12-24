@@ -1,11 +1,20 @@
 import { CLASSES } from '../data/classes'
-import type { BattleState, Fighter } from '../logic/battleEngine'
+import type { ActionId, BattleState, Fighter } from '../logic/battleEngine'
 import { Sprite } from './Sprite'
 
 export interface BattleArenaProps {
   state: BattleState
+  onAction: (action: ActionId) => void
+  onReset?: () => void
   onClose?: () => void
 }
+
+const ACTIONS: { id: ActionId; label: string; desc: string }[] = [
+  { id: 'strike', label: 'Ataque', desc: 'Golpe directo' },
+  { id: 'index', label: 'Indexación', desc: 'Penetra y baja DEF' },
+  { id: 'patch', label: 'Parche', desc: 'Cura y protege' },
+  { id: 'burst', label: 'Ráfaga', desc: 'Daño alto' },
+]
 
 function FighterCard({ fighter, label }: { fighter: Fighter; label: string }) {
   const color = CLASSES.find((c) => c.name === fighter.name)?.color ?? '#5fe0c0'
@@ -38,7 +47,10 @@ function FighterCard({ fighter, label }: { fighter: Fighter; label: string }) {
   )
 }
 
-export function BattleArena({ state, onClose }: BattleArenaProps) {
+export function BattleArena({ state, onAction, onReset, onClose }: BattleArenaProps) {
+  const finished = state.winnerId !== null
+  const lastLogs = state.log.slice(-2)
+
   return (
     <section className="panel space-y-4" aria-label="Arena de combate">
       <div className="flex items-center justify-between gap-2">
@@ -54,6 +66,63 @@ export function BattleArena({ state, onClose }: BattleArenaProps) {
         <FighterCard fighter={state.player} label="Tú" />
         <FighterCard fighter={state.enemy} label="Rival IA" />
       </div>
+
+      {lastLogs.length > 0 && (
+        <div className="rounded border border-white/10 bg-black/40 p-2 text-xs space-y-1">
+          {lastLogs.map((entry, idx) => {
+            const actorName = entry.actor === 'player' ? state.player.name : state.enemy.name
+            const actLabel = ACTIONS.find((a) => a.id === entry.action)?.label ?? entry.action
+            return (
+              <div key={`${entry.turn}-${entry.actor}-${idx}`} className="opacity-85">
+                T{entry.turn} · <strong>{actorName}</strong> usa {actLabel}
+                {entry.evaded
+                  ? ' (esquivado)'
+                  : entry.healed > 0
+                    ? ` (+${entry.healed} HP)`
+                    : ` (-${entry.damage} HP${entry.crit ? ' ¡CRÍTICO!' : ''})`}
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {finished ? (
+        <div className="rounded-lg border border-amber-300/30 bg-amber-400/10 p-3 text-center space-y-2">
+          <p className="pixel text-xs text-amber-300">
+            {state.winnerId === 'player'
+              ? '¡Victoria en el duelo!'
+              : state.winnerId === 'enemy'
+                ? 'Derrota en el duelo'
+                : 'Empate técnico'}
+          </p>
+          {onReset && (
+            <button type="button" className="btn !py-1.5 !px-4" onClick={onReset}>
+              Revancha
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {ACTIONS.map((act) => {
+            const cd = state.player.cooldowns[act.id]
+            const disabled = cd > 0
+            return (
+              <button
+                key={act.id}
+                type="button"
+                className="btn !py-2 !px-2 text-left flex flex-col gap-0.5 disabled:opacity-45"
+                disabled={disabled}
+                onClick={() => onAction(act.id)}
+              >
+                <span className="pixel text-[10px]">
+                  {act.label} {cd > 0 ? `(${cd})` : ''}
+                </span>
+                <span className="text-[11px] font-normal opacity-80">{act.desc}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }
