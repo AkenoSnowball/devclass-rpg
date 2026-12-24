@@ -1,4 +1,4 @@
-export type FunnelEvent = 'share_image' | 'download_image' | 'share_link' | 'share_linkedin' | 'create_mine' | 'quiz_passed' | 'quiz_failed'
+export type FunnelEvent = 'share_image' | 'download_image' | 'share_link' | 'share_linkedin' | 'create_mine' | 'quiz_passed' | 'quiz_failed' | 'duel_started' | 'duel_finished'
 
 export function trackEvent(event: FunnelEvent, meta?: Record<string, string | number>) {
   if (typeof window === 'undefined') return
