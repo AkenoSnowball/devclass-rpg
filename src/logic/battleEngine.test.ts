@@ -55,4 +55,44 @@ describe('battleEngine', () => {
     }
     expect(state.winnerId).not.toBeNull()
   })
+
+  it('simula balance desigual entre héroes de 6 puntos y héroes de 20 puntos', () => {
+    let seed = 2026
+    const rng = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296
+      return seed / 4294967296
+    }
+
+    const branches: Branch[] = ['front', 'back', 'data', 'ops']
+    let wins6 = 0
+    let wins20 = 0
+    let draws = 0
+    let totalTurns = 0
+    const matchesPerPair = 200
+
+    for (const b6 of branches) {
+      for (const b20 of branches) {
+        for (let m = 0; m < matchesPerPair; m++) {
+          const res = simulateMatch(pureBuild(b6, 6), pureBuild(b20, 20), rng)
+          totalTurns += res.turns
+          if (res.winnerId === 'A') wins6 += 1
+          else if (res.winnerId === 'B') wins20 += 1
+          else draws += 1
+        }
+      }
+    }
+
+    const total = branches.length * branches.length * matchesPerPair
+    const report = {
+      totalMatches: total,
+      winRate6Pts: Number(((wins6 / total) * 100).toFixed(1)),
+      winRate20Pts: Number(((wins20 / total) * 100).toFixed(1)),
+      drawRate: Number(((draws / total) * 100).toFixed(1)),
+      avgTurns: Number((totalTurns / total).toFixed(1)),
+    }
+    console.log('Reporte de simulación desigual (6 pts vs 20 pts):', report)
+
+    expect(wins20).toBeGreaterThan(wins6)
+    expect(report.avgTurns).toBeLessThanOrEqual(25)
+  })
 })
