@@ -70,7 +70,7 @@ export function BattleArena({ state, onAction, onReset, onClose }: BattleArenaPr
       {lastLogs.length > 0 && (
         <div className="rounded border border-white/10 bg-black/40 p-2 text-xs space-y-1">
           {lastLogs.map((entry, idx) => {
-            const actorName = entry.actor === 'player' ? state.player.name : state.enemy.name
+            const actorName = entry.actor === 'player' ? 'Tú' : 'Rival'
             const actLabel = ACTIONS.find((a) => a.id === entry.action)?.label ?? entry.action
             return (
               <div key={`${entry.turn}-${entry.actor}-${idx}`} className="opacity-85">

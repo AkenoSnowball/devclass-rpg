@@ -26,6 +26,9 @@ function App() {
   const [discovered, setDiscovered] = useState(loadDiscovered)
   const [showDex, setShowDex] = useState(false)
   const [battle, setBattle] = useState<BattleState | null>(null)
+  const [rival, setRival] = useState<number[] | null>(null)
+  const arenaRef = useRef<HTMLDivElement>(null)
+  const hasOwn = loadOwn().some((v) => v > 0)
   const cardRef = useRef<HTMLDivElement>(null)
 
   const r = calculate(levels)
@@ -41,13 +44,17 @@ function App() {
   const createMine = () => {
     trackEvent('create_mine', { fromHero: r.hero.name })
     history.replaceState(null, '', location.pathname)
+    setRival(levels)
     setLevels(loadOwn())
     setVisit(false)
     setBattle(null)
   }
 
   const startDuel = () => {
-    setBattle(createBattleState(loadOwn(), levels))
+    const foe = visit ? levels : rival
+    if (!foe) return
+    setBattle(createBattleState(visit ? loadOwn() : levels, foe))
+    setTimeout(() => arenaRef.current?.scrollIntoView({ behavior: 'smooth' }))
   }
 
   const handleBattleAction = (action: ActionId) => {
@@ -129,8 +136,8 @@ function App() {
           <button className="btn w-full" onClick={handleSummon}>Invocar héroe</button>
           {visit ? (
             <div className="grid grid-cols-1 gap-2">
-              <button className="btn w-full" onClick={startDuel}>Retar a duelo</button>
-              <button className="btn alt w-full" onClick={createMine}>Crea tu héroe</button>
+              {hasOwn && <button className="btn w-full" onClick={startDuel}>Retar a duelo</button>}
+              <button className="btn alt w-full" onClick={createMine}>{hasOwn ? 'Crea tu héroe' : 'Crea tu héroe para retarlo'}</button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
@@ -145,6 +152,10 @@ function App() {
         </div>
 
         <div className="space-y-4">
+          <div ref={arenaRef} />
+          {!visit && rival && !battle && (
+            <button className="btn w-full" disabled={!r.total} onClick={startDuel}>Retar al rival</button>
+          )}
           {battle && (
             <BattleArena
               state={battle}
