@@ -1,4 +1,6 @@
 import { calculate } from './classCalculator'
+import { SKILLS } from '../data/skills'
+import type { Verified } from './quiz'
 import type { Levels } from '../types/rpg.types'
 
 export type ActionId = 'strike' | 'index' | 'patch' | 'burst'
@@ -37,10 +39,11 @@ export interface BattleResult {
   log: TurnLog[]
 }
 
-export function createFighter(id: string, levels: Levels): Fighter {
+export function createFighter(id: string, levels: Levels, verified?: Verified): Fighter {
   const { points, hero } = calculate(levels)
   const maxHp = Math.round(135 + points.ops * 4.7)
-  const atk = Math.round(20 + points.back * 0.69)
+  const verifiedCount = verified ? SKILLS.filter((s, idx) => (levels[idx] ?? 0) > 0 && Boolean(verified[s.id])).length : 0
+  const atk = Math.round(20 + points.back * 0.69) + verifiedCount
   const def = Math.round(8 + points.ops * 0.41 + points.back * 0.15)
   const spd = Math.round(10 + points.front * 1.4)
   const critChance = Math.min(0.5, 0.08 + points.front * 0.028)
@@ -187,9 +190,9 @@ export interface BattleState {
   log: TurnLog[]
 }
 
-export function createBattleState(playerLevels: Levels, enemyLevels: Levels): BattleState {
+export function createBattleState(playerLevels: Levels, enemyLevels: Levels, playerVerified?: Verified): BattleState {
   return {
-    player: createFighter('player', playerLevels),
+    player: createFighter('player', playerLevels, playerVerified),
     enemy: createFighter('enemy', enemyLevels),
     turn: 1,
     winnerId: null,
