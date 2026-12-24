@@ -6,13 +6,15 @@ import { SkillTree } from './components/SkillTree'
 import { EvolutionPath } from './components/EvolutionPath'
 import { CollectionModal } from './components/CollectionModal'
 import { MobileHud } from './components/MobileHud'
+import { BattleArena } from './components/BattleArena'
 import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
-import { buildShareUrl, empty, encode, isVisit, load, loadOwn, save } from './logic/shareUrl'
+import { buildShareUrl, empty, isVisit, load, loadOwn, save } from './logic/shareUrl'
 import { cardBlob, download } from './logic/exportCard'
 import { loadDiscovered, registerDiscovered } from './logic/collection'
 import { trackEvent } from './logic/telemetry'
 import { sfx } from './logic/sound'
+import { type ActionId, type BattleState, createBattleState, playTurn } from './logic/battleEngine'
 import './index.css'
 
 function App() {
@@ -23,6 +25,7 @@ function App() {
   const [muted, setMuted] = useState(sfx.isMuted)
   const [discovered, setDiscovered] = useState(loadDiscovered)
   const [showDex, setShowDex] = useState(false)
+  const [battle, setBattle] = useState<BattleState | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
 
   const r = calculate(levels)
@@ -40,6 +43,15 @@ function App() {
     history.replaceState(null, '', location.pathname)
     setLevels(loadOwn())
     setVisit(false)
+    setBattle(null)
+  }
+
+  const startDuel = () => {
+    setBattle(createBattleState(loadOwn(), levels))
+  }
+
+  const handleBattleAction = (action: ActionId) => {
+    setBattle((prev) => (prev ? playTurn(prev, action) : null))
   }
 
   const image = async (share: boolean) => {
@@ -116,7 +128,10 @@ function App() {
           <CharacterSheet r={r} summons={summons} />
           <button className="btn w-full" onClick={handleSummon}>Invocar héroe</button>
           {visit ? (
-            <button className="btn alt w-full" onClick={createMine}>Crea tu héroe</button>
+            <div className="grid grid-cols-1 gap-2">
+              <button className="btn w-full" onClick={startDuel}>Retar a duelo</button>
+              <button className="btn alt w-full" onClick={createMine}>Crea tu héroe</button>
+            </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <button className="btn alt" onClick={() => image(false)}>Descargar</button>
@@ -130,6 +145,14 @@ function App() {
         </div>
 
         <div className="space-y-4">
+          {battle && (
+            <BattleArena
+              state={battle}
+              onAction={handleBattleAction}
+              onReset={startDuel}
+              onClose={() => setBattle(null)}
+            />
+          )}
           <SkillTree levels={levels} onCycle={handleCycle} readOnly={visit} />
           <EvolutionPath r={r} levels={levels} />
         </div>
