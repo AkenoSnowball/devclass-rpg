@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SKILLS } from '../data/skills'
-import { createFighter, simulateBalance, simulateMatch } from './battleEngine'
+import { createBattleState, createFighter, playTurn, simulateBalance, simulateMatch } from './battleEngine'
 import type { Branch } from '../types/rpg.types'
 
 const pureBuild = (branch: Branch, pts = 15) => {
@@ -39,5 +39,20 @@ describe('battleEngine', () => {
     })
     expect(report.avgTurns).toBeGreaterThanOrEqual(4)
     expect(report.avgTurns).toBeLessThanOrEqual(18)
+  })
+
+  it('avanza turno a turno con playTurn, aplica cooldowns y resuelve el duelo', () => {
+    let state = createBattleState(pureBuild('back', 15), pureBuild('front', 15))
+    expect(state.turn).toBe(1)
+    expect(state.winnerId).toBeNull()
+
+    state = playTurn(state, 'burst', () => 0.2)
+    expect(state.player.cooldowns.burst).toBeGreaterThan(0)
+    expect(state.turn).toBe(2)
+
+    while (!state.winnerId && state.turn <= 30) {
+      state = playTurn(state, 'strike', () => 0.2)
+    }
+    expect(state.winnerId).not.toBeNull()
   })
 })
