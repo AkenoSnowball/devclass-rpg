@@ -12,6 +12,7 @@ import { calculate } from './logic/classCalculator'
 import { buildShareUrl, empty, isVisit, load, loadOwn, save } from './logic/shareUrl'
 import { cardBlob, download } from './logic/exportCard'
 import { loadDiscovered, registerDiscovered } from './logic/collection'
+import { loadVerified } from './logic/quiz'
 import { trackEvent } from './logic/telemetry'
 import { sfx } from './logic/sound'
 import { type ActionId, type BattleState, createBattleState, playTurn } from './logic/battleEngine'
@@ -53,7 +54,7 @@ function App() {
   const startDuel = () => {
     const foe = visit ? levels : rival
     if (!foe) return
-    const nextBattle = createBattleState(visit ? loadOwn() : levels, foe)
+    const nextBattle = createBattleState(visit ? loadOwn() : levels, foe, loadVerified())
     trackEvent('duel_started', { playerHero: nextBattle.player.name, enemyHero: nextBattle.enemy.name })
     setBattle(nextBattle)
     setTimeout(() => arenaRef.current?.scrollIntoView({ behavior: 'smooth' }))
