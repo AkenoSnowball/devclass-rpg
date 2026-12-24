@@ -1,4 +1,6 @@
-// Sprites pixel art 32x32 con contorno, luces y sombras automáticas
+import { useEffect, useState } from 'react'
+
+// Sprites pixel art 32x32 de respaldo mientras llegan los PNG definitivos
 const ARMOR_BODY = [
   '................................',
   '................................',
@@ -14,7 +16,7 @@ const ARMOR_BODY = [
   '...........ksssssssk............',
   '........kkkccccccccckkk.........',
   '.......kccckccgggcckccck........',
-  '......kcccckccccccc kccck.......',
+  '......kcccckcccccccckccck.......',
   '......kssckccccccccckcssk.......',
   '......ksskkgggggggggkkssk.......',
   '.......kk..kccccccck..kk........',
@@ -46,179 +48,35 @@ const ROBE_BODY = [
   '......ksskkgggggggggkkssk.......',
   '.......kk.kccccccccck.kk........',
   '.........kccccccccccck..........',
-  '........kccccccccccccc k........',
+  '........kccccccccccccck.........',
   '........kccccccccccccck.........',
   '........kgggggggggggggk.........',
   '.........kbbbk...kbbbk..........',
   '........kbbbbk...kbbbbk.........',
 ]
 
-// Tocados detallados 32x32 para las 12 clases
 const HATS: Record<string, string[]> = {
-  Aprendiz: [
-    '................................',
-    '................................',
-    '..........wwwwwwwwwww...........',
-    '.........wgggggggggggw..........',
-    '..........kkkkkkkkkkk...........',
-  ],
-  Mago: [
-    '..............hh................',
-    '.............hhhh...............',
-    '............hhhhhh..............',
-    '...........hhgggghh.............',
-    '.........hhhhhhhhhhhh...........',
-    '.......hhhhhhhhhhhhhhhh.........',
-  ],
-  Guerrero: [
-    '.......ww..............ww.......',
-    '......www......gg......www......',
-    '......wwww.kkkkkkkk.wwww........',
-    '.......wwwwwwwwwwwwwwww.........',
-  ],
-  Alquimista: [
-    '.............gggg...............',
-    '..........kkkwwwwkkk............',
-    '.........kwwkk..kkwwk...........',
-    '.........kwwk....kwwk...........',
-    '..........kk......kk............',
-  ],
-  Ingeniero: [
-    '...........ggggggggg............',
-    '.........ggggggggggggg..........',
-    '.........kwwkk..kkwwk...........',
-    '.........kwwk....kwwk...........',
-  ],
-  'Paladín': [
-    '...............gg...............',
-    '..............gggg..............',
-    '.......ww....gggggg....ww.......',
-    '......wwwwwwwwggggwwwwwwww......',
-    '.......wwwwwwwwwwwwwwwwww.......',
-  ],
-  'Caballero Arcano': [
-    '.......ww......gg......ww.......',
-    '......www....hhhhhh....www......',
-    '.......wwwwhhhhhhhhhhwwww.......',
-    '........hhhhhhhhhhhhhhhh........',
-  ],
-  Ilusionista: [
-    '............gg....gg............',
-    '...........hhhhhhhhhh...........',
-    '..........hhhwgwwgwhhh..........',
-    '.........hhhhhhhhhhhhhh.........',
-  ],
-  Explorador: [
-    '............gg..................',
-    '...........hhhhhh...............',
-    '.........hhhhhhhhhh.............',
-    '.......hhhhhhhhhhhhhh...........',
-    '........kkkkkkkkkkkk............',
-  ],
-  Centinela: [
-    '..........kkkkkkkkkkk...........',
-    '.........kwwwwwwwwwwwk..........',
-    '.........kwgwgwgwgwgwk..........',
-    '.........kwwwwwwwwwwwk..........',
-  ],
-  Artificiero: [
-    '........gg............gg........',
-    '.......gggg.kkwwwwkk.gggg.......',
-    '...........kggk..kggk...........',
-    '...........kggk..kggk...........',
-  ],
-  Leyenda: [
-    '........gg.....gg.....gg........',
-    '.......gggg...gggg...gggg.......',
-    '.......gggggggggggggggggg.......',
-    '.......ggwggwggggggwggwgg.......',
-    '.......gggggggggggggggggg.......',
-  ],
+  Aprendiz: ['................................', '................................', '..........wwwwwwwwwww...........', '.........wgggggggggggw..........', '..........kkkkkkkkkkk...........'],
+  Mago: ['..............hh................', '.............hhhh...............', '............hhhhhh..............', '...........hhgggghh.............', '.........hhhhhhhhhhhh...........', '.......hhhhhhhhhhhhhhhh.........'],
+  Guerrero: ['.......ww..............ww.......', '......www......gg......www......', '......wwww.kkkkkkkk.wwww........', '.......wwwwwwwwwwwwwwww.........'],
+  Alquimista: ['.............gggg...............', '..........kkkwwwwkkk............', '.........kwwkk..kkwwk...........', '.........kwwk....kwwk...........', '..........kk......kk............'],
+  Ingeniero: ['...........ggggggggg............', '.........ggggggggggggg..........', '.........kwwkk..kkwwk...........', '.........kwwk....kwwk...........'],
+  'Paladín': ['...............gg...............', '..............gggg..............', '.......ww....gggggg....ww.......', '......wwwwwwwwggggwwwwwwww......', '.......wwwwwwwwwwwwwwwwww.......'],
+  'Caballero Arcano': ['.......ww......gg......ww.......', '......www....hhhhhh....www......', '.......wwwwhhhhhhhhhhwwww.......', '........hhhhhhhhhhhhhhhh........'],
+  Ilusionista: ['............gg....gg............', '...........hhhhhhhhhh...........', '..........hhhwgwwgwhhh..........', '.........hhhhhhhhhhhhhh.........'],
+  Explorador: ['............gg..................', '...........hhhhhh...............', '.........hhhhhhhhhh.............', '.......hhhhhhhhhhhhhh...........', '........kkkkkkkkkkkk............'],
+  Centinela: ['..........kkkkkkkkkkk...........', '.........kwwwwwwwwwwwk..........', '.........kwgwgwgwgwgwk..........', '.........kwwwwwwwwwwwk..........'],
+  Artificiero: ['........gg............gg........', '.......gggg.kkwwwwkk.gggg.......', '...........kggk..kggk...........', '...........kggk..kggk...........'],
+  Leyenda: ['........gg.....gg.....gg........', '.......gggg...gggg...gggg.......', '.......gggggggggggggggggg.......', '.......ggwggwggggggwggwgg.......', '.......gggggggggggggggggg.......'],
 }
 
-// Armas y artefactos 32x32 colocados en la mano derecha
 const ITEMS: Record<string, string[]> = {
-  staff: [
-    '..ggg..',
-    '.gwwwg.',
-    'gwcccwg',
-    '.gwwwg.',
-    '..ggg..',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...g...',
-  ],
-  scepter: [
-    '.g.g.g.',
-    'ggggggg',
-    '.gwwwg.',
-    'gwcccwg',
-    '.gwwwg.',
-    '..ggg..',
-    '...g...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...b...',
-    '...g...',
-    '...g...',
-  ],
-  sword: [
-    '...w...',
-    '..www..',
-    '..www..',
-    '..www..',
-    '..www..',
-    '..www..',
-    '..www..',
-    '..www..',
-    'ggggggg',
-    '.gwwwg.',
-    '...b...',
-    '...b...',
-    '..ggg..',
-  ],
-  flask: [
-    '.......',
-    '.......',
-    '..www..',
-    '...w...',
-    '..wgw..',
-    '.wcccw.',
-    'wcccccw',
-    'wgggggw',
-    'wgggggw',
-    '.wwwww.',
-  ],
-  wrench: [
-    '.ww.ww.',
-    'wwwwwww',
-    'ww...ww',
-    '.wwwww.',
-    '..www..',
-    '...w...',
-    '...w...',
-    '...w...',
-    '...w...',
-    '..ggg..',
-  ],
-  tome: [
-    '.......',
-    '.ggggg.',
-    'grrrrrg',
-    'grwGwrg',
-    'grrrrrg',
-    'grwwwrg',
-    'grrrrrg',
-    '.ggggg.',
-  ],
+  staff: ['..ggg..', '.gwwwg.', 'gwcccwg', '.gwwwg.', '..ggg..', '...b...', '...b...', '...b...', '...b...', '...b...', '...b...', '...b...', '...b...', '...g...'],
+  scepter: ['.g.g.g.', 'ggggggg', '.gwwwg.', 'gwcccwg', '.gwwwg.', '..ggg..', '...g...', '...b...', '...b...', '...b...', '...b...', '...b...', '...g...', '...g...'],
+  sword: ['...w...', '..www..', '..www..', '..www..', '..www..', '..www..', '..www..', '..www..', 'ggggggg', '.gwwwg.', '...b...', '...b...', '..ggg..'],
+  flask: ['.......', '.......', '..www..', '...w...', '..wgw..', '.wcccw.', 'wcccccw', 'wgggggw', 'wgggggw', '.wwwww.'],
+  wrench: ['.ww.ww.', 'wwwwwww', 'ww...ww', '.wwwww.', '..www..', '...w...', '...w...', '...w...', '...w...', '..ggg..'],
+  tome: ['.......', '.ggggg.', 'grrrrrg', 'grwGwrg', 'grrrrrg', 'grwwwrg', 'grrrrrg', '.ggggg.'],
 }
 
 const CAPE = [
@@ -239,7 +97,31 @@ const CAPE = [
 const CAPED = ['Mago', 'Paladín', 'Caballero Arcano', 'Ilusionista', 'Centinela', 'Leyenda']
 const ROBED = ['Mago', 'Alquimista', 'Ilusionista', 'Leyenda']
 
+const slugify = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
+
 export function Sprite({ color, name }: { color: string; name: string }) {
+  const [useFallback, setUseFallback] = useState(false)
+  const slug = slugify(name)
+
+  useEffect(() => {
+    setUseFallback(false)
+  }, [slug])
+
+  if (!useFallback) {
+    return (
+      <img
+        data-sprite
+        src={`/assets/characters/${slug}.png`}
+        alt={name}
+        onError={() => setUseFallback(true)}
+        style={{ imageRendering: 'pixelated' }}
+        className="mx-auto aspect-square w-full object-contain select-none"
+        draggable={false}
+      />
+    )
+  }
+
   const item =
     name === 'Leyenda' ? 'scepter'
     : name === 'Mago' ? 'staff'
@@ -249,15 +131,7 @@ export function Sprite({ color, name }: { color: string; name: string }) {
     : 'sword'
 
   const pal: Record<string, string> = {
-    k: '#0b2226',
-    h: color,
-    s: '#ffcf9e',
-    c: color,
-    g: '#ffd23f',
-    G: '#ffd23f',
-    b: '#7a4a2b',
-    w: '#e8fbff',
-    r: '#a3264f',
+    k: '#0b2226', h: color, s: '#ffcf9e', c: color, g: '#ffd23f', G: '#ffd23f', b: '#7a4a2b', w: '#e8fbff', r: '#a3264f',
   }
 
   const grid: string[][] = Array.from({ length: 30 }, () => Array(32).fill(''))
