@@ -17,21 +17,80 @@ export interface BattleArenaProps {
 
 const ACTION_IDS: ActionId[] = ['strike', 'index', 'patch', 'burst']
 
+type VfxKind = 'slash' | 'pierce' | 'burst' | 'rune' | 'heal' | null
+
 interface CardFx {
   lunge?: 'left' | 'right'
   hit?: boolean
   heal?: boolean
+  vfx?: VfxKind
+  vfxColor?: string
   floatText?: string
   floatColor?: string
+}
+
+function ActionVfx({ kind, color }: { kind: VfxKind; color: string }) {
+  if (!kind) return null
+  if (kind === 'slash') {
+    return (
+      <div className="vfx-layer">
+        <svg viewBox="0 0 64 64" className="vfx-slash h-24 w-24">
+          <path d="M10 54 L54 10" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+          <path d="M14 50 L50 14" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="48" cy="16" r="4" fill="#ffd23f" />
+        </svg>
+      </div>
+    )
+  }
+  if (kind === 'pierce') {
+    return (
+      <div className="vfx-layer">
+        <svg viewBox="0 0 64 64" className="vfx-pierce h-24 w-24">
+          <polygon points="32,6 58,32 32,58 6,32" fill="none" stroke="#38bdf8" strokeWidth="3.5" />
+          <circle cx="32" cy="32" r="10" fill="none" stroke="#fff" strokeWidth="2" />
+        </svg>
+      </div>
+    )
+  }
+  if (kind === 'burst') {
+    return (
+      <div className="vfx-layer">
+        <svg viewBox="0 0 64 64" className="vfx-burst h-28 w-28">
+          <circle cx="32" cy="32" r="22" fill="none" stroke={color} strokeWidth="4" strokeDasharray="8 5" />
+          <circle cx="32" cy="32" r="12" fill={color} opacity="0.35" />
+        </svg>
+      </div>
+    )
+  }
+  if (kind === 'rune') {
+    return (
+      <div className="vfx-layer">
+        <svg viewBox="0 0 64 64" className="vfx-rune h-28 w-28">
+          <circle cx="32" cy="32" r="24" fill="none" stroke="#c084fc" strokeWidth="3" strokeDasharray="6 4" />
+          <polygon points="32,10 51,43 13,43" fill="none" stroke="#f0abfc" strokeWidth="2" />
+          <polygon points="32,54 51,21 13,21" fill="none" stroke="#38bdf8" strokeWidth="2" />
+        </svg>
+      </div>
+    )
+  }
+  return (
+    <div className="vfx-layer">
+      <svg viewBox="0 0 64 64" className="vfx-heal h-24 w-24">
+        <path d="M20 42v-8m-4 4h8M44 36v-8m-4 4h8M32 24v-10m-5 5h10" stroke="#4ee6a8" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </div>
+  )
 }
 
 function FighterCard({ fighter, label, heroLabel, fx, animKey }: { fighter: Fighter; label: string; heroLabel: string; fx: CardFx; animKey: string }) {
   const color = CLASSES.find((c) => c.name === fighter.name)?.color ?? '#5fe0c0'
   const pct = Math.max(0, Math.min(100, Math.round((fighter.hp / fighter.maxHp) * 100)))
+  const shielded = fighter.guard > 0
 
   const cardAnim = [
     fx.hit ? 'battle-shake battle-flash-hit' : '',
     fx.heal ? 'battle-flash-heal' : '',
+    shielded ? 'fighter-shielded' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -52,12 +111,16 @@ function FighterCard({ fighter, label, heroLabel, fx, animKey }: { fighter: Figh
       )}
 
       <div className="mb-2 flex items-center justify-between text-xs">
-        <span className="opacity-70">{label}</span>
+        <span className="opacity-70 flex items-center gap-1.5">
+          {label}
+          {shielded && <span className="rounded bg-sky-400/20 px-1.5 py-0.5 text-[10px] text-sky-300">🛡</span>}
+        </span>
         <span className="pixel text-[11px]" style={{ color }}>{heroLabel}</span>
       </div>
 
-      <div className={`mx-auto my-2 flex h-24 w-24 items-center justify-center ${spriteAnim}`}>
+      <div className={`relative mx-auto my-2 flex h-24 w-24 items-center justify-center ${spriteAnim}`}>
         <Sprite color={color} name={fighter.name} />
+        <ActionVfx kind={fx.vfx ?? null} color={fx.vfxColor ?? color} />
       </div>
 
       <div className="mt-2 text-xs">
@@ -87,6 +150,7 @@ function computeFx(logs: TurnLog[], side: 'player' | 'enemy', evadeText: string)
   }
   if (ownAction && ownAction.healed > 0) {
     fx.heal = true
+    fx.vfx = 'heal'
     fx.floatText = `+${ownAction.healed}`
     fx.floatColor = '#4ee6a8'
   }
@@ -105,6 +169,20 @@ function computeFx(logs: TurnLog[], side: 'player' | 'enemy', evadeText: string)
           : incoming.crit
             ? '#ffd23f'
             : '#ff4d6d'
+
+      if (incoming.spellCast) {
+        fx.vfx = 'rune'
+        fx.vfxColor = '#c084fc'
+      } else if (incoming.overcharged || incoming.action === 'burst' || incoming.crit) {
+        fx.vfx = 'burst'
+        fx.vfxColor = incoming.overcharged ? '#38bdf8' : '#ffd23f'
+      } else if (incoming.action === 'index') {
+        fx.vfx = 'pierce'
+        fx.vfxColor = '#38bdf8'
+      } else {
+        fx.vfx = 'slash'
+        fx.vfxColor = '#ffd23f'
+      }
     }
   }
   return fx
@@ -212,9 +290,14 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
   const recentTurnLogs = activeLogLen > 0 ? lastLogs : []
   const playerFx = computeFx(recentTurnLogs, 'player', t.evaded)
   const enemyFx = computeFx(recentTurnLogs, 'enemy', t.evaded)
+  const heavyHit = recentTurnLogs.some((l) => !l.evaded && (l.crit || l.overcharged || l.spellCast))
 
   return (
-    <section className="panel space-y-4" aria-label="Arena de combate">
+    <section
+      key={`arena-${activeLogLen}-${heavyHit ? 1 : 0}`}
+      className={`panel space-y-4 ${heavyHit ? 'arena-quake' : ''}`}
+      aria-label="Arena de combate"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="pixel text-xs text-amber-300">{t.arenaTitle(state.turn)}</h2>
         <div className="flex flex-wrap items-center gap-2">

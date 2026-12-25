@@ -76,3 +76,19 @@ h1.pixel{font-size:1.75rem;text-shadow:0 3px 0 #a86b00,0 0 20px #ffd23f99}
 @keyframes ending-appear{0%{opacity:0;transform:scale(.86) translateY(16px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 @keyframes ending-ascend{0%,100%{transform:translateY(0) scale(1.04)}50%{transform:translateY(-8px) scale(1.1)}}
 @keyframes ending-fade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+
+/* VFX avanzados de combate */
+.arena-quake{animation:arena-quake .42s cubic-bezier(.36,.07,.19,.97)}
+.fighter-shielded{box-shadow:0 0 18px #38bdf866,inset 0 0 14px #38bdf844;border-color:#38bdf8!important}
+.vfx-layer{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:10}
+.vfx-slash{animation:vfx-slash .45s ease-out forwards}
+.vfx-pierce{animation:vfx-pierce .55s ease-out forwards}
+.vfx-burst{animation:vfx-burst .55s cubic-bezier(.16,1,.3,1) forwards}
+.vfx-rune{animation:vfx-rune .75s ease-out forwards}
+.vfx-heal{animation:vfx-heal .7s ease-out forwards}
+@keyframes arena-quake{0%,100%{transform:translate(0,0)}15%{transform:translate(-5px,2px)}30%{transform:translate(5px,-2px)}45%{transform:translate(-4px,-1px)}60%{transform:translate(4px,2px)}75%{transform:translate(-2px,-1px)}}
+@keyframes vfx-slash{0%{opacity:0;transform:scale(.6) rotate(-18deg)}25%{opacity:1;transform:scale(1.12) rotate(0deg)}100%{opacity:0;transform:scale(1.25) rotate(8deg)}}
+@keyframes vfx-pierce{0%{opacity:0;transform:scale(1.5) rotate(0deg)}35%{opacity:1;transform:scale(.95) rotate(45deg)}100%{opacity:0;transform:scale(.55) rotate(90deg)}}
+@keyframes vfx-burst{0%{opacity:1;transform:scale(.25)}60%{opacity:.95;transform:scale(1.2)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes vfx-rune{0%{opacity:0;transform:scale(.5) rotate(0deg)}30%{opacity:1;transform:scale(1.08) rotate(90deg)}100%{opacity:0;transform:scale(1.25) rotate(220deg)}}
+@keyframes vfx-heal{0%{opacity:0;transform:translateY(12px) scale(.8)}35%{opacity:1;transform:translateY(-2px) scale(1.05)}100%{opacity:0;transform:translateY(-20px) scale(1.1)}}
