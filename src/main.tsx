@@ -7,6 +7,7 @@ import { EvolutionPath } from './components/EvolutionPath'
 import { CollectionModal } from './components/CollectionModal'
 import { MobileHud } from './components/MobileHud'
 import { BattleArena } from './components/BattleArena'
+import { BrandHeader } from './components/BrandHeader'
 import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
 import { buildShareUrl, empty, isVisit, load, loadOwn, save } from './logic/shareUrl'
@@ -166,17 +167,13 @@ function App() {
 
   return (
     <main className="mx-auto max-w-5xl p-4 pb-24 md:pb-6">
-      <div className="my-4 flex flex-wrap items-center justify-between gap-2">
-        <button className="btn alt !py-2 !px-3" onClick={() => setShowDex(true)}>
-          Grimorio {discovered.length}/{CLASSES.length}
-        </button>
-        <h1 className="pixel text-center text-xl text-amber-300">DevClass RPG</h1>
-        <button className="btn alt !py-2 !px-3" onClick={() => setMuted(sfx.toggleMute())}>
-          SFX: {muted ? 'OFF' : 'ON'}
-        </button>
-      </div>
-
-      <p className="mb-6 text-center">Toca una tecnología para subir su dominio (1 a 3 estrellas) y luego invoca tu héroe.</p>
+      <BrandHeader
+        discoveredCount={discovered.length}
+        totalClasses={CLASSES.length}
+        muted={muted}
+        onOpenDex={() => setShowDex(true)}
+        onToggleMute={() => setMuted(sfx.toggleMute())}
+      />
 
       <div className="grid items-start gap-6 md:grid-cols-[300px_1fr]">
         <div ref={cardRef} className="space-y-3 md:sticky md:top-4">
