@@ -85,10 +85,10 @@ function App() {
     startDuelWith(foe, true)
   }
 
-  const handleBattleAction = (action: ActionId, overcharge = false) => {
+  const handleBattleAction = (action: ActionId, overcharge = false, spell = false) => {
     setBattle((prev) => {
       if (!prev || prev.winnerId) return prev
-      const next = playTurn(prev, action, Math.random, overcharge)
+      const next = playTurn(prev, action, Math.random, overcharge, spell)
       if (!prev.winnerId && next.winnerId) {
         trackEvent('duel_finished', {
           result: next.winnerId,

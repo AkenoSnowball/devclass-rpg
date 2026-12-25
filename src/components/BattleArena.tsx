@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CLASSES } from '../data/classes'
 import { SKILLS } from '../data/skills'
+import { getClassSpell, type ClassSpell } from '../data/spells'
 import type { ActionId, BattleState, Fighter, TurnLog } from '../logic/battleEngine'
 import { pickQuestion, type Tier } from '../logic/quiz'
 import { tClassName, UI, useLang } from '../logic/i18n'
@@ -9,17 +10,12 @@ import { Sprite } from './Sprite'
 export interface BattleArenaProps {
   state: BattleState
   playerLevels?: number[]
-  onAction: (action: ActionId, overcharge?: boolean) => void
+  onAction: (action: ActionId, overcharge?: boolean, spell?: boolean) => void
   onReset?: () => void
   onClose?: () => void
 }
 
-const ACTIONS: { id: ActionId; label: string; desc: string }[] = [
-  { id: 'strike', label: 'Ataque', desc: 'Golpe directo' },
-  { id: 'index', label: 'Indexación', desc: 'Penetra y baja DEF' },
-  { id: 'patch', label: 'Parche', desc: 'Cura y protege' },
-  { id: 'burst', label: 'Ráfaga', desc: 'Daño alto' },
-]
+const ACTION_IDS: ActionId[] = ['strike', 'index', 'patch', 'burst']
 
 interface CardFx {
   lunge?: 'left' | 'right'
@@ -29,8 +25,7 @@ interface CardFx {
   floatColor?: string
 }
 
-function FighterCard({ fighter, label, fx, animKey }: { fighter: Fighter; label: string; fx: CardFx; animKey: string }) {
-  const [lang] = useLang()
+function FighterCard({ fighter, label, heroLabel, fx, animKey }: { fighter: Fighter; label: string; heroLabel: string; fx: CardFx; animKey: string }) {
   const color = CLASSES.find((c) => c.name === fighter.name)?.color ?? '#5fe0c0'
   const pct = Math.max(0, Math.min(100, Math.round((fighter.hp / fighter.maxHp) * 100)))
 
@@ -58,7 +53,7 @@ function FighterCard({ fighter, label, fx, animKey }: { fighter: Fighter; label:
 
       <div className="mb-2 flex items-center justify-between text-xs">
         <span className="opacity-70">{label}</span>
-        <span className="pixel text-[11px]" style={{ color }}>{tClassName(fighter.name, lang)}</span>
+        <span className="pixel text-[11px]" style={{ color }}>{heroLabel}</span>
       </div>
 
       <div className={`mx-auto my-2 flex h-24 w-24 items-center justify-center ${spriteAnim}`}>
@@ -81,7 +76,7 @@ function FighterCard({ fighter, label, fx, animKey }: { fighter: Fighter; label:
   )
 }
 
-function computeFx(logs: TurnLog[], side: 'player' | 'enemy'): CardFx {
+function computeFx(logs: TurnLog[], side: 'player' | 'enemy', evadeText: string): CardFx {
   if (logs.length === 0) return {}
   const ownAction = [...logs].reverse().find((l) => l.actor === side)
   const incoming = [...logs].reverse().find((l) => l.actor !== side)
@@ -97,12 +92,19 @@ function computeFx(logs: TurnLog[], side: 'player' | 'enemy'): CardFx {
   }
   if (incoming && incoming.healed === 0) {
     if (incoming.evaded) {
-      fx.floatText = 'ESQUIVA'
+      fx.floatText = evadeText
       fx.floatColor = '#93c5fd'
     } else if (incoming.damage > 0) {
       fx.hit = true
-      fx.floatText = incoming.crit ? `-${incoming.damage}!` : `-${incoming.damage}`
-      fx.floatColor = incoming.crit ? '#ffd23f' : '#ff4d6d'
+      const boosted = incoming.crit || incoming.overcharged || incoming.spellCast
+      fx.floatText = boosted ? `-${incoming.damage}!` : `-${incoming.damage}`
+      fx.floatColor = incoming.spellCast
+        ? '#c084fc'
+        : incoming.overcharged
+          ? '#38bdf8'
+          : incoming.crit
+            ? '#ffd23f'
+            : '#ff4d6d'
     }
   }
   return fx
@@ -111,18 +113,27 @@ function computeFx(logs: TurnLog[], side: 'player' | 'enemy'): CardFx {
 export function BattleArena({ state, playerLevels, onAction, onReset, onClose }: BattleArenaProps) {
   const [lang] = useLang()
   const t = UI[lang]
-  const [overchargeUsed, setOverchargeUsed] = useState(false)
-  const [challenge, setChallenge] = useState<ReturnType<typeof pickQuestion> | null>(null)
-  const [timeLeft, setTimeLeft] = useState(15)
   const finished = state.winnerId !== null
   const lastLogs = state.log.slice(-2)
   const [activeLogLen, setActiveLogLen] = useState(0)
+
+  const [overchargeUsed, setOverchargeUsed] = useState(false)
+  const [challenge, setChallenge] = useState<ReturnType<typeof pickQuestion> | null>(null)
+  const [timeLeft, setTimeLeft] = useState(15)
+
+  const [spellUsed, setSpellUsed] = useState(false)
+  const [activeSpell, setActiveSpell] = useState<{ spell: ClassSpell; pool: string[]; step: number } | null>(null)
+  const [spellTime, setSpellTime] = useState(6)
+
+  const busy = Boolean(challenge || activeSpell)
 
   useEffect(() => {
     if (state.log.length === 0) {
       setActiveLogLen(0)
       setOverchargeUsed(false)
       setChallenge(null)
+      setSpellUsed(false)
+      setActiveSpell(null)
       return
     }
     setActiveLogLen(state.log.length)
@@ -134,15 +145,26 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
     if (!challenge) return
     if (timeLeft <= 0) {
       setChallenge(null)
-      onAction('strike', false)
+      onAction('strike', false, false)
       return
     }
-    const timer = setTimeout(() => setTimeLeft((t) => t - 1), 1000)
+    const timer = setTimeout(() => setTimeLeft((sec) => sec - 1), 1000)
     return () => clearTimeout(timer)
   }, [challenge, timeLeft, onAction])
 
+  useEffect(() => {
+    if (!activeSpell) return
+    if (spellTime <= 0) {
+      setActiveSpell(null)
+      onAction('strike', false, false)
+      return
+    }
+    const timer = setTimeout(() => setSpellTime((sec) => sec - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [activeSpell, spellTime, onAction])
+
   const triggerOvercharge = () => {
-    if (overchargeUsed || finished || challenge) return
+    if (overchargeUsed || finished || busy) return
     const candidates = SKILLS.map((skill, idx) => ({ skill, lvl: playerLevels?.[idx] ?? 0 })).filter((x) => x.lvl > 0)
     const pool = candidates.length > 0 ? candidates : SKILLS.map((skill) => ({ skill, lvl: 2 }))
     const picked = pool[Math.floor(Math.random() * pool.length)]
@@ -155,43 +177,121 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
   const answerOvercharge = (correct: boolean) => {
     setChallenge(null)
     const attackAction: ActionId = state.player.cooldowns.burst === 0 ? 'burst' : 'strike'
-    onAction(correct ? attackAction : 'strike', correct)
+    onAction(correct ? attackAction : 'strike', correct, false)
+  }
+
+  const triggerSpell = () => {
+    if (spellUsed || finished || busy) return
+    const spell = getClassSpell(state.player.name)
+    const shuffled = [...spell.tokens].sort(() => Math.random() - 0.5)
+    if (shuffled.join('') === spell.tokens.join('')) {
+      shuffled.reverse()
+    }
+    setSpellUsed(true)
+    setSpellTime(6)
+    setActiveSpell({ spell, pool: shuffled, step: 0 })
+  }
+
+  const pickSpellToken = (token: string) => {
+    if (!activeSpell) return
+    const expected = activeSpell.spell.tokens[activeSpell.step]
+    if (token !== expected) {
+      setActiveSpell(null)
+      onAction('strike', false, false)
+      return
+    }
+    const nextStep = activeSpell.step + 1
+    if (nextStep >= activeSpell.spell.tokens.length) {
+      setActiveSpell(null)
+      onAction('strike', false, true)
+    } else {
+      setActiveSpell({ ...activeSpell, step: nextStep })
+    }
   }
 
   const recentTurnLogs = activeLogLen > 0 ? lastLogs : []
-  const playerFx = computeFx(recentTurnLogs, 'player')
-  const enemyFx = computeFx(recentTurnLogs, 'enemy')
+  const playerFx = computeFx(recentTurnLogs, 'player', t.evaded)
+  const enemyFx = computeFx(recentTurnLogs, 'enemy', t.evaded)
 
   return (
     <section className="panel space-y-4" aria-label="Arena de combate">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="pixel text-xs text-amber-300">{t.arenaTitle(state.turn)}</h2>
-        {!finished && (
-            <button
-              type="button"
-              className="btn !py-1.5 !px-3 disabled:opacity-45"
-              disabled={overchargeUsed || Boolean(challenge)}
-              onClick={triggerOvercharge}
-            >
-              ⚡ {t.overcharge} {overchargeUsed ? '(0/1)' : '(1/1)'}
-            </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!finished && (
+            <>
+              <button
+                type="button"
+                className="btn alt !py-1.5 !px-3 disabled:opacity-45"
+                disabled={spellUsed || busy}
+                onClick={triggerSpell}
+                title={t.spellHint}
+              >
+                ✨ {t.spellBtn} {spellUsed ? '(0/1)' : '(1/1)'}
+              </button>
+              <button
+                type="button"
+                className="btn !py-1.5 !px-3 disabled:opacity-45"
+                disabled={overchargeUsed || busy}
+                onClick={triggerOvercharge}
+                title={t.overchargeHint}
+              >
+                ⚡ {t.overcharge} {overchargeUsed ? '(0/1)' : '(1/1)'}
+              </button>
+            </>
           )}
           {onClose && (
-          <button type="button" className="btn alt !py-1.5 !px-3" onClick={onClose}>
-            Salir
-          </button>
-        )}
+            <button type="button" className="btn alt !py-1.5 !px-3" onClick={onClose}>
+              {t.exit}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FighterCard fighter={state.player} label={t.you} fx={playerFx} animKey={`p-${activeLogLen}`} />
-        <FighterCard fighter={state.enemy} label={t.rivalAi} fx={enemyFx} animKey={`e-${activeLogLen}`} />
+        <FighterCard fighter={state.player} label={t.you} heroLabel={tClassName(state.player.name, lang)} fx={playerFx} animKey={`p-${activeLogLen}`} />
+        <FighterCard fighter={state.enemy} label={t.rivalAi} heroLabel={tClassName(state.enemy.name, lang)} fx={enemyFx} animKey={`e-${activeLogLen}`} />
       </div>
+
+      {activeSpell && (
+        <div className="rounded-lg border-2 border-purple-400 bg-slate-950/90 p-3 space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-purple-300">
+            <span className="pixel text-[10px]">
+              ✨ {lang === 'en' ? activeSpell.spell.nameEn : activeSpell.spell.nameEs}
+            </span>
+            <span className="font-bold">{spellTime}s</span>
+          </div>
+          <p className="text-xs font-semibold text-white">{t.spellPrompt}</p>
+          <div className="rounded bg-black/70 p-2 text-center font-mono text-xs text-emerald-300">
+            {activeSpell.spell.tokens.map((tok, i) => (
+              <span key={i} className={i < activeSpell.step ? 'text-emerald-300' : 'opacity-30'}>
+                {i < activeSpell.step ? `${tok} ` : ' [?] '}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {activeSpell.pool.map((tok) => {
+              const used = activeSpell.spell.tokens.slice(0, activeSpell.step).includes(tok)
+              return (
+                <button
+                  key={tok}
+                  type="button"
+                  disabled={used}
+                  className="btn alt !py-2 !px-2 font-mono text-xs normal-case disabled:opacity-30"
+                  onClick={() => pickSpellToken(tok)}
+                >
+                  {tok}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {challenge && (
         <div className="rounded-lg border-2 border-sky-400 bg-slate-950/90 p-3 space-y-2.5">
           <div className="flex items-center justify-between text-xs text-sky-300">
-            <span className="pixel text-[10px]">⚡ SOBRECARGA · {challenge.skillId}</span>
+            <span className="pixel text-[10px]">⚡ {t.overcharge.toUpperCase()} · {challenge.skillId}</span>
             <span className="font-bold">{timeLeft}s</span>
           </div>
           <p className="text-xs font-semibold text-white">{challenge.prompt}</p>
@@ -216,16 +316,17 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
       {lastLogs.length > 0 && (
         <div className="rounded border border-white/10 bg-black/40 p-2 text-xs space-y-1">
           {lastLogs.map((entry, idx) => {
-            const actorName = entry.actor === 'player' ? 'Tú' : 'Rival'
-            const actLabel = ACTIONS.find((a) => a.id === entry.action)?.label ?? entry.action
+            const actorName = entry.actor === 'player' ? t.you : t.rivalShort
+            const actLabel = t.actions[entry.action]?.label ?? entry.action
             return (
               <div key={`${entry.turn}-${entry.actor}-${idx}`} className="opacity-85">
-                T{entry.turn} · <strong>{actorName}</strong> usa {actLabel}
+                T{entry.turn} · <strong>{actorName}</strong> {t.uses} {actLabel}
+                {entry.spellCast ? t.spellLog : entry.overcharged ? t.overchargeLog : ''}
                 {entry.evaded
-                  ? ' (esquivado)'
+                  ? ` ${t.evadedLog}`
                   : entry.healed > 0
                     ? ` (+${entry.healed} HP)`
-                    : ` (-${entry.damage} HP${entry.crit ? ' ¡CRÍTICO!' : ''})`}
+                    : ` (-${entry.damage} HP${entry.crit ? t.critLog : ''})`}
               </div>
             )
           })}
@@ -236,34 +337,35 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
         <div className="rounded-lg border border-amber-300/30 bg-amber-400/10 p-3 text-center space-y-2">
           <p className="pixel text-xs text-amber-300">
             {state.winnerId === 'player'
-              ? '{t.victory}'
+              ? t.victory
               : state.winnerId === 'enemy'
-                ? '{t.defeat}'
-                : '{t.draw}'}
+                ? t.defeat
+                : t.draw}
           </p>
           {onReset && (
             <button type="button" className="btn !py-1.5 !px-4" onClick={onReset}>
-              Revancha
+              {t.rematch}
             </button>
           )}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {ACTIONS.map((act) => {
-            const cd = state.player.cooldowns[act.id]
-            const disabled = cd > 0 || Boolean(challenge)
+          {ACTION_IDS.map((actId) => {
+            const act = t.actions[actId]
+            const cd = state.player.cooldowns[actId]
+            const disabled = cd > 0 || busy
             return (
               <button
-                key={act.id}
+                key={actId}
                 type="button"
                 className="btn !py-2 !px-2 text-left flex flex-col gap-0.5 disabled:opacity-45"
                 disabled={disabled}
-                onClick={() => onAction(act.id, false)}
+                onClick={() => onAction(actId, false, false)}
               >
-                <span className="pixel text-[10px]">
+                <span className="font-bold text-xs">
                   {act.label} {cd > 0 ? `(${cd})` : ''}
                 </span>
-                <span className="text-[11px] font-normal opacity-80">{act.desc}</span>
+                <span className="text-[10px] opacity-75 normal-case">{act.desc}</span>
               </button>
             )
           })}
