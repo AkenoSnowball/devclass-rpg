@@ -3,11 +3,14 @@ import { QuizModal } from './QuizModal'
 import { COOLDOWN_MS, loadVerified, nextTier, saveVerified, type Tier } from '../logic/quiz'
 import { sfx } from '../logic/sound'
 import { trackEvent } from '../logic/telemetry'
+import { tBranchName, UI, useLang } from '../logic/i18n'
 import { Code, Server, Database, Cloud } from 'lucide-react'
 import { BRANCHES, SKILLS } from '../data/skills'
 import type { Branch, Levels } from '../types/rpg.types'
 const ICONS = { front: Code, back: Server, data: Database, ops: Cloud }
 export function SkillTree({ levels, onCycle, readOnly }: { levels: Levels; onCycle: (i: number) => void; readOnly?: boolean }) {
+  const [lang] = useLang()
+  const t = UI[lang]
   const [verified, setVerified] = useState(loadVerified)
   const [quiz, setQuiz] = useState<{ id: string; tier: Tier } | null>(null)
   const [msg, setMsg] = useState('')
@@ -34,7 +37,7 @@ export function SkillTree({ levels, onCycle, readOnly }: { levels: Levels; onCyc
         const Icon = ICONS[b]
         return (
           <section key={b} className="panel">
-            <h3 className="mb-2 flex items-center gap-2 font-bold" style={{ color: BRANCHES[b].color }}><Icon size={18} />{BRANCHES[b].name}</h3>
+            <h3 className="mb-2 flex items-center gap-2 font-bold" style={{ color: BRANCHES[b].color }}><Icon size={18} />{tBranchName(b, lang)}</h3>
             {SKILLS.map((s, i) => {
               if (s.branch !== b) return null
               const tier = readOnly ? null : nextTier(s.id, levels[i], verified)
@@ -45,7 +48,7 @@ export function SkillTree({ levels, onCycle, readOnly }: { levels: Levels; onCyc
                     <span>{s.name} {badge && <span className="text-emerald-300" title="Verificado">✔{verified[s.id]}</span>}</span>
                     <span className="tracking-widest text-rose-400">{'★'.repeat(levels[i])}<span className="text-white/25">{'★'.repeat(3 - levels[i])}</span></span>
                   </button>
-                  {tier && <button className="rounded border border-amber-300 px-2 py-1 text-xs text-amber-300" onClick={() => challenge(s.id, tier)}>Probar {tier}★</button>}
+                  {tier && <button className="rounded border border-amber-300 px-2 py-1 text-xs text-amber-300" onClick={() => challenge(s.id, tier)}>{t.testTier(tier)}</button>}
                 </div>
               )
             })}

@@ -18,10 +18,13 @@ import { trackEvent } from './logic/telemetry'
 import { sfx } from './logic/sound'
 import { type ActionId, type BattleState, createBattleState, playTurn } from './logic/battleEngine'
 import { createRival } from './logic/rivals'
-import { getClassEnding, loadStreak, recordDuelOutcome, saveStreak } from './logic/streak'
+import { loadStreak, recordDuelOutcome, saveStreak } from './logic/streak'
+import { tClassEnding, tClassName, UI, useLang } from './logic/i18n'
 import './index.css'
 
 function App() {
+  const [lang] = useLang()
+  const t = UI[lang]
   const [levels, setLevels] = useState(load)
   const [summons, setSummons] = useState(0)
   const [msg, setMsg] = useState('')
@@ -100,7 +103,7 @@ function App() {
           if (outcome.milestone === 'title') {
             setMsg(`¡Título desbloqueado: Campeón ${next.player.name} (racha 3)!`)
           } else if (outcome.milestone === 'ending') {
-            setEndingBanner({ hero: next.player.name, text: getClassEnding(next.player.name) })
+            setEndingBanner({ hero: next.player.name, text: tClassEnding(next.player.name, lang) })
           }
         }
       }
@@ -119,7 +122,7 @@ function App() {
         download(file)
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setMsg('No se pudo crear la imagen')
+      if ((e as Error).name !== 'AbortError') setMsg(t.imageError)
     }
   }
 
@@ -147,9 +150,9 @@ function App() {
     trackEvent('share_link', { hero: r.hero.name })
     try {
       await navigator.clipboard.writeText(url())
-      setMsg('Enlace copiado')
+      setMsg(t.linkCopied)
     } catch {
-      setMsg('Copia la dirección de la barra del navegador')
+      setMsg(t.copyAddressFallback)
     }
   }
 
@@ -184,22 +187,22 @@ function App() {
               <p>Racha Arena: {streak.current} (Récord: {streak.best})</p>
             </div>
           )}
-          <button className="btn w-full" onClick={handleSummon}>Invocar héroe</button>
+          <button className="btn w-full" onClick={handleSummon}>{t.summonHero}</button>
           {visit ? (
             <div className="grid grid-cols-1 gap-2">
-              {hasOwn && <button className="btn w-full" onClick={startDuel}>Retar a duelo</button>}
-              <button className="btn alt w-full" onClick={createMine}>{hasOwn ? 'Crea tu héroe' : 'Crea tu héroe para retarlo'}</button>
+              {hasOwn && <button className="btn w-full" onClick={startDuel}>{t.challengeDuel}</button>}
+              <button className="btn alt w-full" onClick={createMine}>{hasOwn ? t.createMine : t.createMineToChallenge}</button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <button className="btn col-span-2" disabled={!r.total} onClick={findRival}>
-                Buscar rival {streak.current > 0 ? `(Racha ${streak.current})` : ''}
+                {t.findRival} {streak.current > 0 ? `(Racha ${streak.current})` : ''}
               </button>
-              <button className="btn alt" onClick={() => image(false)}>Descargar</button>
-              <button className="btn alt" onClick={() => image(true)}>Enviar</button>
-              <button className="btn alt" onClick={share}>Copiar enlace</button>
+              <button className="btn alt" onClick={() => image(false)}>{t.download}</button>
+              <button className="btn alt" onClick={() => image(true)}>{t.send}</button>
+              <button className="btn alt" onClick={share}>{t.copyLink}</button>
               <button className="btn alt" onClick={shareLinkedIn}>LinkedIn</button>
-              <button className="btn alt col-span-2" onClick={() => update(empty())}>Reiniciar</button>
+              <button className="btn alt col-span-2" onClick={() => update(empty())}>{t.reset}</button>
             </div>
           )}
           <p role="status" className="text-center text-sm">{msg}</p>
@@ -209,13 +212,13 @@ function App() {
           <div ref={arenaRef} />
           {endingBanner && (
             <div className="rounded-lg border-2 border-amber-300 bg-amber-950/80 p-4 text-center shadow-lg">
-              <p className="pixel text-xs text-amber-300">FINAL DE CLASE DESBLOQUEADO · {endingBanner.hero.toUpperCase()}</p>
+              <p className="pixel text-xs text-amber-300">{t.endingUnlocked} · {endingBanner.hero.toUpperCase()}</p>
               <p className="mt-2 text-sm text-amber-100">{endingBanner.text}</p>
-              <button className="btn alt mt-3 !py-1 !px-3 text-xs" onClick={() => setEndingBanner(null)}>Cerrar</button>
+              <button className="btn alt mt-3 !py-1 !px-3 text-xs" onClick={() => setEndingBanner(null)}>{t.close}</button>
             </div>
           )}
           {!visit && rival && !battle && (
-            <button className="btn w-full" disabled={!r.total} onClick={startDuel}>Retar al rival</button>
+            <button className="btn w-full" disabled={!r.total} onClick={startDuel}>{t.challengeRival}</button>
           )}
           {battle && (
             <BattleArena
