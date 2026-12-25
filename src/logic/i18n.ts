@@ -32,18 +32,66 @@ export function useLang(): [Lang, (next: Lang) => void] {
 }
 
 const CLASS_EN: Record<string, { name: string; motto: string; ending: string }> = {
-  Aprendiz: { name: 'Apprentice', motto: 'Every legend begins with a Hello World.', ending: 'From your first Hello World rose an architecture no one dared to shut down.' },
-  Mago: { name: 'Mage', motto: 'Conjures interfaces out of thin air.', ending: 'Your interfaces came alive; every pixel bends to your will.' },
-  Guerrero: { name: 'Warrior', motto: 'Withstands any incoming request.', ending: 'You endured millions of requests per second without ever falling in battle.' },
-  Alquimista: { name: 'Alchemist', motto: 'Turns raw data into pure gold.', ending: 'You transmuted terabytes of noise into pure golden decisions.' },
-  Ingeniero: { name: 'Engineer', motto: 'If it happens twice, automate it.', ending: 'You automated every last deployment; the system now heals itself.' },
-  'Paladín': { name: 'Paladin', motto: 'Protects both sides of the API.', ending: 'You united client and server under an unbreakable contract.' },
-  'Caballero Arcano': { name: 'Arcane Knight', motto: 'Forges business logic and queries.', ending: 'You mastered core business logic and the deepest query indexes.' },
-  Ilusionista: { name: 'Illusionist', motto: 'Makes invisible data shine.', ending: 'You made the invisible clear through charts that tell stories.' },
-  Explorador: { name: 'Explorer', motto: 'Designs and deploys solo.', ending: 'You design, build, and deploy solo where others see chasms.' },
-  Centinela: { name: 'Sentinel', motto: 'Watches over production at night.', ending: 'You guard the midnight alerts; no outage slips past your watch.' },
-  Artificiero: { name: 'Artificer', motto: 'Moves data at full speed.', ending: 'Your pipelines move rivers of real-time data without dropping an event.' },
-  Leyenda: { name: 'Legend', motto: 'The entire stack obeys you.', ending: 'The entire stack obeys you. Your code is already part of history.' },
+  Aprendiz: {
+    name: 'Apprentice',
+    motto: 'Every legend begins with a Hello World.',
+    ending: 'Even the vastest universe began with a quiet Hello World; your curiosity remains your greatest magic.',
+  },
+  Mago: {
+    name: 'Mage',
+    motto: 'Conjures interfaces out of thin air.',
+    ending: 'Amidst a thousand lines of code, the true spell was always the calm with which you shaped the chaos.',
+  },
+  Guerrero: {
+    name: 'Warrior',
+    motto: 'Withstands any incoming request.',
+    ending: 'You weathered every storm unbroken; remember that even the strongest armor deserves peaceful rest.',
+  },
+  Alquimista: {
+    name: 'Alchemist',
+    motto: 'Turns raw data into pure gold.',
+    ending: 'You found quiet gold where others saw only noise; your insight turns complexity into clarity.',
+  },
+  Ingeniero: {
+    name: 'Engineer',
+    motto: 'If it happens twice, automate it.',
+    ending: 'You automated the weight of the world to set time free; today the system breathes in rhythm with your craft.',
+  },
+  'Paladín': {
+    name: 'Paladin',
+    motto: 'Protects both sides of the API.',
+    ending: 'You built bridges where borders stood; the harmony you guard between worlds reflects your own balance.',
+  },
+  'Caballero Arcano': {
+    name: 'Arcane Knight',
+    motto: 'Forges business logic and queries.',
+    ending: 'You forged deep logic and timeless queries; within every hidden index beats the mark of your patience.',
+  },
+  Ilusionista: {
+    name: 'Illusionist',
+    motto: 'Makes invisible data shine.',
+    ending: 'You made visible what no one else could see; your light turns cold numbers into stories that comfort.',
+  },
+  Explorador: {
+    name: 'Explorer',
+    motto: 'Designs and deploys solo.',
+    ending: 'You walked uncharted paths without a map and still arrived; always trust your own true north.',
+  },
+  Centinela: {
+    name: 'Sentinel',
+    motto: 'Watches over production at night.',
+    ending: 'You kept silent watch while others slept; your steadiness is the lighthouse keeping the horizon bright.',
+  },
+  Artificiero: {
+    name: 'Artificer',
+    motto: 'Moves data at full speed.',
+    ending: 'You moved entire rivers of data without losing a spark; your calm rhythm masters every current.',
+  },
+  Leyenda: {
+    name: 'Legend',
+    motto: 'The entire stack obeys you.',
+    ending: 'The entire stack falls silent at your step, yet your true greatness lies in creating with quiet grace.',
+  },
 }
 
 const BRANCH_EN: Record<Branch, { name: string; stat: string }> = {

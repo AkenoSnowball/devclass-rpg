@@ -8,19 +8,19 @@ export interface StreakState {
 const STORAGE_KEY = 'devclass_streak_v1';
 
 const CLASS_ENDINGS: Record<string, string> = {
-  Aprendiz: 'De tu primer Hola mundo nació una arquitectura que nadie se atrevió a apagar.',
-  Mago: 'Tus interfaces cobraron vida propia; cada píxel responde a tu voluntad.',
-  Guerrero: 'Soportaste millones de peticiones por segundo sin caer jamás en combate.',
-  Alquimista: 'Transformaste terabytes de ruido en decisiones de oro puro.',
-  Ingeniero: 'Automatizaste hasta el último despliegue; el sistema se repara solo.',
-  'Paladín': 'Uniste cliente y servidor bajo un contrato inquebrantable.',
-  'Caballero Arcano': 'Dominaste la lógica de negocio y los índices más profundos.',
-  Ilusionista: 'Hiciste visible lo invisible con visualizaciones que cuentan historias.',
-  Explorador: 'Diseñas, construyes y despliegas en solitario donde otros ven abismos.',
-  Centinela: 'Guardas las alertas de madrugada; ninguna caída pasa tu guardia.',
-  Artificiero: 'Tus pipelines mueven ríos de datos en tiempo real sin perder un evento.',
-  Leyenda: 'El stack entero te obedece. Tu código ya es parte de la historia.',
-};
+  Aprendiz: 'Incluso el universo más vasto comenzó con un tímido Hola mundo; tu curiosidad sigue siendo tu mayor magia.',
+  Mago: 'Entre mil líneas de código, el verdadero hechizo siempre fue la calma con la que diste forma al caos.',
+  Guerrero: 'Soportaste cada tormenta sin quebrarte; recuerda que hasta la armadura más firme merece descansar en paz.',
+  Alquimista: 'Supiste hallar oro silencioso donde otros solo veían ruido; tu mirada transforma lo complejo en claridad.',
+  Ingeniero: 'Automatizaste el peso del mundo para liberar el tiempo; hoy el sistema respira al compás de tu ingenio.',
+  'Paladín': 'Tendiste puentes donde había fronteras; la armonía que proteges entre mundos habla de tu propio equilibrio.',
+  'Caballero Arcano': 'Forjaste lógica profunda y consultas eternas; en cada índice oculto late la huella de tu paciencia.',
+  Ilusionista: 'Hiciste visible lo que nadie más lograba ver; tu luz convierte datos fríos en historias que acompañan.',
+  Explorador: 'Caminaste senderos desconocidos sin mapa y aun así llegaste lejos; confía siempre en tu propio norte.',
+  Centinela: 'Velaste en silencio mientras otros dormían; tu constancia es el faro que mantiene encendido el horizonte.',
+  Artificiero: 'Moviste ríos enteros de información sin perder una chispa; tu ritmo sereno domina cualquier corriente.',
+  Leyenda: 'El stack entero guarda silencio ante tu paso, pero tu verdadera grandeza reside en seguir creando con humildad.',
+}
 
 export function getClassEnding(heroName: string): string {
   return CLASS_ENDINGS[heroName] ?? `${heroName} alcanzó la cima de la arena.`;
