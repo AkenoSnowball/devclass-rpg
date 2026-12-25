@@ -2,7 +2,7 @@
 
 Simulador interactivo que traduce el stack tecnológico de un desarrollador en una ficha de personaje RPG con estadísticas, clase, ruta de evolución, **Arena de combate PvE**, efectos de sonido 8-bit y Grimorio de clases descubiertas.
 
-- **Demo en producción:** https://vercel.app
+- **Demo en producción:** https://devclass-rpg.vercel.app
 
 ## Características principales
 
