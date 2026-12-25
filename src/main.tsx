@@ -240,9 +240,19 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(
-<>
+function mount() {
+  const root = document.getElementById('root')
+  if (!root) return
+  createRoot(root).render(
+    <>
+      <App />
+      <Analytics />
+    </>,
+  )
+}
 
-
-</>,
-)
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mount)
+} else {
+  mount()
+}
