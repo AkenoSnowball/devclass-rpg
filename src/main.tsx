@@ -7,6 +7,7 @@ import { EvolutionPath } from './components/EvolutionPath'
 import { CollectionModal } from './components/CollectionModal'
 import { MobileHud } from './components/MobileHud'
 import { BattleArena } from './components/BattleArena'
+import { Sprite } from './components/Sprite'
 import { BrandHeader } from './components/BrandHeader'
 import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
@@ -36,7 +37,7 @@ function App() {
   const [rival, setRival] = useState<number[] | null>(null)
   const [rankedRival, setRankedRival] = useState(false)
   const [streak, setStreak] = useState(loadStreak)
-  const [endingBanner, setEndingBanner] = useState<{ hero: string; text: string } | null>(null)
+  const [endingBanner, setEndingBanner] = useState<{ hero: string } | null>(null)
   const arenaRef = useRef<HTMLDivElement>(null)
   const hasOwn = loadOwn().some((v) => v > 0)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -103,7 +104,7 @@ function App() {
           if (outcome.milestone === 'title') {
             setMsg(`¡Título desbloqueado: Campeón ${next.player.name} (racha 3)!`)
           } else if (outcome.milestone === 'ending') {
-            setEndingBanner({ hero: next.player.name, text: tClassEnding(next.player.name, lang) })
+            setEndingBanner({ hero: next.player.name })
           }
         }
       }
@@ -185,6 +186,11 @@ function App() {
             <div className="rounded border border-amber-400/40 bg-slate-900/80 px-3 py-2 text-center text-xs text-amber-200">
               {hasTitle && <p className="font-bold text-amber-300">★ {t.titleBadge} {tClassName(r.hero.name, lang)}</p>}
               <p>{t.arenaStreak}: {streak.current} ({t.best}: {streak.best})</p>
+              {streak.unlockedEndings.includes(r.hero.name) && (
+                <button type="button" onClick={() => setEndingBanner({ hero: r.hero.name })} className="mt-1.5 inline-block rounded border border-amber-300/50 bg-amber-400/10 px-2 py-0.5 text-[11px] text-amber-200 hover:bg-amber-400/20">
+                  ✦ {t.endingUnlocked}
+                </button>
+              )}
             </div>
           )}
           <button className="btn w-full" onClick={handleSummon}>{t.summonHero}</button>
@@ -210,13 +216,25 @@ function App() {
 
         <div className="space-y-4">
           <div ref={arenaRef} />
-          {endingBanner && (
-            <div className="rounded-lg border-2 border-amber-300 bg-amber-950/80 p-4 text-center shadow-lg">
-              <p className="pixel text-xs text-amber-300">{t.endingUnlocked} · {endingBanner.hero.toUpperCase()}</p>
-              <p className="mt-2 text-sm text-amber-100">{endingBanner.text}</p>
-              <button className="btn alt mt-3 !py-1 !px-3 text-xs" onClick={() => setEndingBanner(null)}>{t.close}</button>
-            </div>
-          )}
+          {endingBanner && (() => {
+            const heroMeta = CLASSES.find((c) => c.name === endingBanner.hero) ?? r.hero
+            return (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs" onClick={() => setEndingBanner(null)}>
+                <div className="ending-modal w-full max-w-md rounded-xl p-6 text-center" style={{ '--ec': heroMeta.color } as React.CSSProperties} onClick={(e) => e.stopPropagation()}>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <i key={i} className="spark" style={{ '--c': heroMeta.color, left: `${(i * 29 + 7) % 94}%`, animationDelay: `${i * 0.32}s` } as React.CSSProperties} />
+                  ))}
+                  <p className="pixel text-[10px] tracking-widest text-amber-300">✦ {t.endingUnlocked} ✦</p>
+                  <div className="ending-sprite mx-auto my-5 flex h-28 w-28 items-center justify-center">
+                    <Sprite color={heroMeta.color} name={heroMeta.name} />
+                  </div>
+                  <h2 className="pixel text-base" style={{ color: heroMeta.color }}>{tClassName(heroMeta.name, lang)}</h2>
+                  <p className="ending-quote mt-3 text-sm italic leading-relaxed text-emerald-50/95">“{tClassEnding(heroMeta.name, lang)}”</p>
+                  <button type="button" className="btn mt-5 !py-2 !px-5 text-xs" onClick={() => setEndingBanner(null)}>{t.close}</button>
+                </div>
+              </div>
+            )
+          })()}
           {!visit && rival && !battle && (
             <button className="btn w-full" disabled={!r.total} onClick={startDuel}>{t.challengeRival}</button>
           )}
