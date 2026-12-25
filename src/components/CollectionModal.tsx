@@ -1,6 +1,6 @@
+import type { CSSProperties } from 'react'
 import { CLASSES } from '../data/classes'
 import { tBranchName, tClassName, UI, useLang } from '../logic/i18n'
-import { BRANCHES } from '../data/skills'
 import { Sprite } from './Sprite'
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
 export function CollectionModal({ discovered, currentHero, onClose }: Props) {
   const [lang] = useLang()
   const t = UI[lang]
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={onClose}>
       <div className="panel max-h-[85vh] w-full max-w-3xl overflow-y-auto" onClick={(e) => e.stopPropagation()}>
@@ -27,15 +28,30 @@ export function CollectionModal({ discovered, currentHero, onClose }: Props) {
           {CLASSES.map((c) => {
             const unlocked = discovered.includes(c.name)
             const active = c.name === currentHero
+            const starsCount = Math.max(1, c.req.length)
             return (
               <div
                 key={c.name}
-                className={`rounded-lg border p-3 text-center transition ${
-                  unlocked ? 'bg-[#0a3a3d]' : 'border-white/10 bg-black/40 opacity-50'
+                tabIndex={unlocked ? 0 : undefined}
+                className={`rounded-lg border p-3 text-center outline-none ${
+                  unlocked ? 'grimoire-card cursor-pointer' : 'border-white/10 bg-black/40 opacity-50'
                 }`}
-                style={unlocked ? { borderColor: c.color, boxShadow: active ? `0 0 16px ${c.color}` : undefined } : undefined}
+                style={
+                  unlocked
+                    ? ({
+                        '--gc': c.color,
+                        borderColor: c.color,
+                        boxShadow: active ? `0 0 18px ${c.color}` : undefined,
+                      } as CSSProperties)
+                    : undefined
+                }
               >
-                <div className="mx-auto mb-2 h-16 w-16 flex items-center justify-center">
+                {unlocked && (
+                  <div className="mb-1 text-[10px] tracking-widest" style={{ color: c.color }}>
+                    {'★'.repeat(starsCount)}
+                  </div>
+                )}
+                <div className="grimoire-sprite mx-auto mb-2 h-16 w-16 flex items-center justify-center">
                   {unlocked ? (
                     <Sprite color={c.color} name={c.name} />
                   ) : (

@@ -60,3 +60,11 @@ h1.pixel{font-size:1.75rem;text-shadow:0 3px 0 #a86b00,0 0 20px #ffd23f99}
 @keyframes battle-flash-hit{0%{box-shadow:inset 0 0 0 999px #ff4d6d66;border-color:#ff4d6d}100%{box-shadow:none}}
 @keyframes battle-flash-heal{0%{box-shadow:inset 0 0 0 999px #4ee6a855;border-color:#4ee6a8}100%{box-shadow:none}}
 @keyframes battle-dmg-pop{0%{opacity:0;transform:translateY(6px) scale(.85)}20%{opacity:1;transform:translateY(-2px) scale(1.08)}100%{opacity:0;transform:translateY(-24px) scale(1)}}
+
+/* Efecto carta coleccionable en Grimorio */
+.grimoire-card{position:relative;overflow:hidden;background:linear-gradient(165deg,#0f464a,#072329);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease}
+.grimoire-card::after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 38%,color-mix(in srgb,var(--gc) 45%,#fff) 50%,transparent 62%);transform:translateX(-120%) rotate(12deg);transition:transform .55s ease;opacity:.75}
+.grimoire-card:hover,.grimoire-card:focus-visible{transform:translateY(-5px) scale(1.03);background:linear-gradient(165deg,color-mix(in srgb,var(--gc) 22%,#0f464a),#072329);box-shadow:0 10px 24px #0009,0 0 22px color-mix(in srgb,var(--gc) 65%,transparent),inset 0 0 14px color-mix(in srgb,var(--gc) 35%,transparent)}
+.grimoire-card:hover::after,.grimoire-card:focus-visible::after{transform:translateX(120%) rotate(12deg)}
+.grimoire-card .grimoire-sprite{transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s ease}
+.grimoire-card:hover .grimoire-sprite,.grimoire-card:focus-visible .grimoire-sprite{transform:translateY(-4px) scale(1.12);filter:drop-shadow(0 4px 8px color-mix(in srgb,var(--gc) 75%,transparent))}
