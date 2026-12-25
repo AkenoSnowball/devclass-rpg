@@ -80,10 +80,10 @@ function App() {
     startDuelWith(foe, true)
   }
 
-  const handleBattleAction = (action: ActionId) => {
+  const handleBattleAction = (action: ActionId, overcharge = false) => {
     setBattle((prev) => {
       if (!prev || prev.winnerId) return prev
-      const next = playTurn(prev, action)
+      const next = playTurn(prev, action, Math.random, overcharge)
       if (!prev.winnerId && next.winnerId) {
         trackEvent('duel_finished', {
           result: next.winnerId,
@@ -223,6 +223,7 @@ function App() {
           {battle && (
             <BattleArena
               state={battle}
+              playerLevels={visit ? loadOwn() : levels}
               onAction={handleBattleAction}
               onReset={rankedRival ? findRival : startDuel}
               onClose={() => setBattle(null)}
