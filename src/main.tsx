@@ -183,8 +183,8 @@ function App() {
           <CharacterSheet r={r} summons={summons} />
           {!visit && (hasTitle || streak.current > 0 || streak.best > 0) && (
             <div className="rounded border border-amber-400/40 bg-slate-900/80 px-3 py-2 text-center text-xs text-amber-200">
-              {hasTitle && <p className="font-bold text-amber-300">★ Título: Campeón {r.hero.name}</p>}
-              <p>Racha Arena: {streak.current} (Récord: {streak.best})</p>
+              {hasTitle && <p className="font-bold text-amber-300">★ {t.titleBadge} {tClassName(r.hero.name, lang)}</p>}
+              <p>{t.arenaStreak}: {streak.current} ({t.best}: {streak.best})</p>
             </div>
           )}
           <button className="btn w-full" onClick={handleSummon}>{t.summonHero}</button>
@@ -196,7 +196,7 @@ function App() {
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <button className="btn col-span-2" disabled={!r.total} onClick={findRival}>
-                {t.findRival} {streak.current > 0 ? `(Racha ${streak.current})` : ''}
+                {t.findRival} {streak.current > 0 ? `(${t.streak} ${streak.current})` : ''}
               </button>
               <button className="btn alt" onClick={() => image(false)}>{t.download}</button>
               <button className="btn alt" onClick={() => image(true)}>{t.send}</button>
