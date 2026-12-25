@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { UI, useLang } from '../logic/i18n'
 
 export interface BrandHeaderProps {
   discoveredCount: number
@@ -34,6 +35,8 @@ export function BrandHeader({
 }: BrandHeaderProps) {
   const [emblemMissing, setEmblemMissing] = useState(false)
   const [logoMissing, setLogoMissing] = useState(false)
+  const [lang, setLang] = useLang()
+  const t = UI[lang]
 
   return (
     <header className="panel mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -67,14 +70,14 @@ export function BrandHeader({
             </h1>
           )}
           <p className="mt-1 text-xs text-emerald-100/80">
-            Marca tu stack (1 a 3 estrellas), invoca tu héroe y compite en la arena.
+            {t.tagline}
           </p>
         </div>
       </div>
 
       <div className="flex items-center justify-end gap-2 shrink-0">
-        <button type="button" className="btn alt !py-2 !px-3" onClick={onOpenDex}>
-          Grimorio {discoveredCount}/{totalClasses}
+        <button type="button" className="btn alt !py-2 !px-3" onClick={() => setLang(lang === 'es' ? 'en' : 'es')}>{lang === 'es' ? 'EN' : 'ES'}</button><button type="button" className="btn alt !py-2 !px-3" onClick={onOpenDex}>
+          {t.grimoire} {discoveredCount}/{totalClasses}
         </button>
         <button type="button" className="btn alt !py-2 !px-3" onClick={onToggleMute}>
           SFX: {muted ? 'OFF' : 'ON'}

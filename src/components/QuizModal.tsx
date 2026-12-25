@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { pickQuestion, SECONDS, type Tier } from '../logic/quiz'
+import { UI, useLang } from '../logic/i18n'
 type Props = { skillId: string; tier: Tier; lastId?: string; onDone: (passed: boolean, questionId: string) => void }
 export function QuizModal({ skillId, tier, lastId, onDone }: Props) {
+  const [lang] = useLang()
+  const t = UI[lang]
   const ref = useRef<HTMLDialogElement>(null)
   const [q] = useState(() => pickQuestion(skillId, tier, lastId))
   const [deadline] = useState(() => Date.now() + SECONDS[tier] * 1000)
@@ -30,8 +33,8 @@ export function QuizModal({ skillId, tier, lastId, onDone }: Props) {
       ))}
       {result !== null && (
         <>
-          <p role="status" className="mt-3">{result ? '✔ Verificado' : 'No superado. Podrás reintentar en 30 s.'}</p>
-          <button className="btn mt-3 w-full" onClick={() => ref.current?.close()}>Continuar</button>
+          <p role="status" className="mt-3">{result ? t.quizVerified : t.quizFailed}</p>
+          <button className="btn mt-3 w-full" onClick={() => ref.current?.close()}>{t.continueBtn}</button>
         </>
       )}
     </dialog>

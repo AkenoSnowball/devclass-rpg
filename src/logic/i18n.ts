@@ -1,0 +1,139 @@
+import { useSyncExternalStore } from 'react'
+import { CLASSES } from '../data/classes'
+import { BRANCHES } from '../data/skills'
+import type { Branch } from '../types/rpg.types'
+import { getClassEnding } from './streak'
+
+export type Lang = 'es' | 'en'
+const KEY = 'devclass_lang_v1'
+const listeners = new Set<() => void>()
+
+export function detectLang(): Lang {
+  try {
+    const saved = localStorage.getItem(KEY)
+    if (saved === 'en' || saved === 'es') return saved
+  } catch {}
+  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'es'
+}
+
+let currentLang: Lang = detectLang()
+export const getLang = (): Lang => currentLang
+
+export function setLang(next: Lang): void {
+  if (next === currentLang) return
+  currentLang = next
+  try { localStorage.setItem(KEY, next) } catch {}
+  listeners.forEach((fn) => fn())
+}
+
+export function useLang(): [Lang, (next: Lang) => void] {
+  const lang = useSyncExternalStore((cb) => { listeners.add(cb); return () => listeners.delete(cb) }, getLang, (): Lang => 'es')
+  return [lang, setLang]
+}
+
+const CLASS_EN: Record<string, { name: string; motto: string; ending: string }> = {
+  Aprendiz: { name: 'Apprentice', motto: 'Every legend begins with a Hello World.', ending: 'From your first Hello World rose an architecture no one dared to shut down.' },
+  Mago: { name: 'Mage', motto: 'Conjures interfaces out of thin air.', ending: 'Your interfaces came alive; every pixel bends to your will.' },
+  Guerrero: { name: 'Warrior', motto: 'Withstands any incoming request.', ending: 'You endured millions of requests per second without ever falling in battle.' },
+  Alquimista: { name: 'Alchemist', motto: 'Turns raw data into pure gold.', ending: 'You transmuted terabytes of noise into pure golden decisions.' },
+  Ingeniero: { name: 'Engineer', motto: 'If it happens twice, automate it.', ending: 'You automated every last deployment; the system now heals itself.' },
+  'Paladín': { name: 'Paladin', motto: 'Protects both sides of the API.', ending: 'You united client and server under an unbreakable contract.' },
+  'Caballero Arcano': { name: 'Arcane Knight', motto: 'Forges business logic and queries.', ending: 'You mastered core business logic and the deepest query indexes.' },
+  Ilusionista: { name: 'Illusionist', motto: 'Makes invisible data shine.', ending: 'You made the invisible clear through charts that tell stories.' },
+  Explorador: { name: 'Explorer', motto: 'Designs and deploys solo.', ending: 'You design, build, and deploy solo where others see chasms.' },
+  Centinela: { name: 'Sentinel', motto: 'Watches over production at night.', ending: 'You guard the midnight alerts; no outage slips past your watch.' },
+  Artificiero: { name: 'Artificer', motto: 'Moves data at full speed.', ending: 'Your pipelines move rivers of real-time data without dropping an event.' },
+  Leyenda: { name: 'Legend', motto: 'The entire stack obeys you.', ending: 'The entire stack obeys you. Your code is already part of history.' },
+}
+
+const BRANCH_EN: Record<Branch, { name: string; stat: string }> = {
+  front: { name: 'Frontend', stat: 'Charisma' },
+  back: { name: 'Backend', stat: 'Strength' },
+  data: { name: 'Data', stat: 'Intelligence' },
+  ops: { name: 'DevOps', stat: 'Agility' },
+}
+
+const RARITY_MAP: Record<Lang, readonly string[]> = {
+  es: ['Común', 'Rara', 'Épica', 'Mítica', 'Legendaria'],
+  en: ['Common', 'Rare', 'Epic', 'Mythic', 'Legendary'],
+}
+
+export const tClassName = (name: string, lang: Lang): string => (lang === 'en' ? (CLASS_EN[name]?.name ?? name) : name)
+export const tClassMotto = (name: string, lang: Lang): string => (lang === 'en' ? (CLASS_EN[name]?.motto ?? '') : (CLASSES.find((c) => c.name === name)?.motto ?? ''))
+export const tClassEnding = (name: string, lang: Lang): string => (lang === 'en' ? (CLASS_EN[name]?.ending ?? `${name} reached the pinnacle of the arena.`) : getClassEnding(name))
+export const tBranchName = (branch: Branch, lang: Lang): string => (lang === 'en' ? BRANCH_EN[branch].name : BRANCHES[branch].name)
+export const tBranchStat = (branch: Branch, lang: Lang): string => (lang === 'en' ? BRANCH_EN[branch].stat : BRANCHES[branch].stat)
+export const tRarity = (tier: number, lang: Lang): string => RARITY_MAP[lang][Math.min(4, Math.max(0, tier))]
+
+export const UI = {
+  es: {
+    tagline: 'Marca tu stack (1 a 3 estrellas), invoca tu héroe y compite en la arena.',
+    grimoire: 'Grimorio', summonHero: 'Invocar héroe', challengeDuel: 'Retar a duelo',
+    createMine: 'Crea tu héroe', createMineToChallenge: 'Crea tu héroe para retarlo',
+    findRival: 'Buscar rival', streak: 'Racha', arenaStreak: 'Racha Arena', best: 'Récord',
+    titleBadge: 'Título: Campeón', download: 'Descargar', send: 'Enviar',
+    copyLink: 'Copiar enlace', reset: 'Reiniciar', challengeRival: 'Retar al rival',
+    endingUnlocked: 'FINAL DE CLASE DESBLOQUEADO', close: 'Cerrar', linkCopied: 'Enlace copiado',
+    copyAddressFallback: 'Copia la dirección de la barra del navegador',
+    imageError: 'No se pudo crear la imagen',
+    titleUnlockedMsg: (hero: string) => `¡Título desbloqueado: Campeón ${hero} (racha 3)!`,
+    shareText: (hero: string) => `Soy ${hero} en DevClass RPG`,
+    lvlShort: 'Nv', starsAria: (s: number) => `${s} de 5 estrellas`, verifiedTitle: 'Verificado',
+    testTier: (t: number) => `Probar ${t}★`, retryIn: (id: string, sec: number) => `${id}: reintenta en ${sec} s`,
+    skillAria: (name: string, lvl: number) => `${name}: dominio ${lvl} de 3`,
+    maxClassReached: 'Has llegado a la clase máxima. Sube tu dominio para ganar niveles.',
+    nextEvolutions: 'Próximas evoluciones', missingPoints: (n: number) => `te faltan ${n} puntos`,
+    raiseSkills: (skills: string) => `sube ${skills}`, grimoireTitle: 'Grimorio de Clases',
+    discovered: (n: number, total: number) => `Descubiertas: ${n} de ${total}`,
+    locked: 'Bloqueada', noRequirements: 'Sin requisitos', viewCard: 'Ver carta ↑',
+    quizVerified: '✔ Verificado', quizFailed: 'No superado. Podrás reintentar en 30 s.',
+    continueBtn: 'Continuar', arenaTitle: (turn: number) => `Arena PvE · Turno ${turn}`,
+    overcharge: 'Sobrecarga', overchargeHint: 'Responde 1 pregunta: +50% daño si aciertas, golpe normal si fallas',
+    exit: 'Salir', you: 'Tú', rivalAi: 'Rival IA', rivalShort: 'Rival',
+    evaded: 'ESQUIVA', evadedLog: '(esquivado)', critLog: ' ¡CRÍTICO!',
+    overchargeLog: ' ⚡SOBRECARGA', uses: 'usa',
+    victory: '¡Victoria en el duelo!', defeat: 'Derrota en el duelo',
+    draw: 'Empate técnico', rematch: 'Revancha',
+    actions: {
+      strike: { label: 'Ataque', desc: 'Golpe directo' },
+      index: { label: 'Indexación', desc: 'Penetra y baja DEF' },
+      patch: { label: 'Parche', desc: 'Cura y protege' },
+      burst: { label: 'Ráfaga', desc: 'Daño alto' },
+    },
+  },
+  en: {
+    tagline: 'Rate your stack (1 to 3 stars), summon your hero, and battle in the arena.',
+    grimoire: 'Grimoire', summonHero: 'Summon hero', challengeDuel: 'Challenge duel',
+    createMine: 'Create your hero', createMineToChallenge: 'Create your hero to duel',
+    findRival: 'Find rival', streak: 'Streak', arenaStreak: 'Arena Streak', best: 'Best',
+    titleBadge: 'Title: Champion', download: 'Download', send: 'Share',
+    copyLink: 'Copy link', reset: 'Reset', challengeRival: 'Challenge rival',
+    endingUnlocked: 'CLASS ENDING UNLOCKED', close: 'Close', linkCopied: 'Link copied',
+    copyAddressFallback: 'Copy the URL from your browser address bar',
+    imageError: 'Could not generate image',
+    titleUnlockedMsg: (hero: string) => `Title unlocked: Champion ${hero} (3-win streak)!`,
+    shareText: (hero: string) => `I am ${hero} in DevClass RPG`,
+    lvlShort: 'Lv', starsAria: (s: number) => `${s} out of 5 stars`, verifiedTitle: 'Verified',
+    testTier: (t: number) => `Test ${t}★`, retryIn: (id: string, sec: number) => `${id}: retry in ${sec}s`,
+    skillAria: (name: string, lvl: number) => `${name}: mastery ${lvl} of 3`,
+    maxClassReached: 'You reached the highest class. Level up your skills to gain more levels.',
+    nextEvolutions: 'Next evolutions', missingPoints: (n: number) => `${n} points missing`,
+    raiseSkills: (skills: string) => `level up ${skills}`, grimoireTitle: 'Class Grimoire',
+    discovered: (n: number, total: number) => `Discovered: ${n} of ${total}`,
+    locked: 'Locked', noRequirements: 'No requirements', viewCard: 'View card ↑',
+    quizVerified: '✔ Verified', quizFailed: 'Not passed. You can retry in 30s.',
+    continueBtn: 'Continue', arenaTitle: (turn: number) => `PvE Arena · Turn ${turn}`,
+    overcharge: 'Overcharge', overchargeHint: 'Answer 1 question: +50% damage if right, normal strike if wrong',
+    exit: 'Exit', you: 'You', rivalAi: 'AI Rival', rivalShort: 'Rival',
+    evaded: 'EVADE', evadedLog: '(evaded)', critLog: ' CRITICAL!',
+    overchargeLog: ' ⚡OVERCHARGE', uses: 'uses',
+    victory: 'Duel Victory!', defeat: 'Duel Defeat',
+    draw: 'Technical Draw', rematch: 'Rematch',
+    actions: {
+      strike: { label: 'Strike', desc: 'Direct hit' },
+      index: { label: 'Indexing', desc: 'Pierces & lowers DEF' },
+      patch: { label: 'Patch', desc: 'Heals & shields' },
+      burst: { label: 'Burst', desc: 'Heavy damage' },
+    },
+  },
+} as const

@@ -3,6 +3,7 @@ import { CLASSES } from '../data/classes'
 import { SKILLS } from '../data/skills'
 import type { ActionId, BattleState, Fighter, TurnLog } from '../logic/battleEngine'
 import { pickQuestion, type Tier } from '../logic/quiz'
+import { tClassName, UI, useLang } from '../logic/i18n'
 import { Sprite } from './Sprite'
 
 export interface BattleArenaProps {
@@ -29,6 +30,7 @@ interface CardFx {
 }
 
 function FighterCard({ fighter, label, fx, animKey }: { fighter: Fighter; label: string; fx: CardFx; animKey: string }) {
+  const [lang] = useLang()
   const color = CLASSES.find((c) => c.name === fighter.name)?.color ?? '#5fe0c0'
   const pct = Math.max(0, Math.min(100, Math.round((fighter.hp / fighter.maxHp) * 100)))
 
@@ -56,7 +58,7 @@ function FighterCard({ fighter, label, fx, animKey }: { fighter: Fighter; label:
 
       <div className="mb-2 flex items-center justify-between text-xs">
         <span className="opacity-70">{label}</span>
-        <span className="pixel text-[11px]" style={{ color }}>{fighter.name}</span>
+        <span className="pixel text-[11px]" style={{ color }}>{tClassName(fighter.name, lang)}</span>
       </div>
 
       <div className={`mx-auto my-2 flex h-24 w-24 items-center justify-center ${spriteAnim}`}>
@@ -107,6 +109,8 @@ function computeFx(logs: TurnLog[], side: 'player' | 'enemy'): CardFx {
 }
 
 export function BattleArena({ state, playerLevels, onAction, onReset, onClose }: BattleArenaProps) {
+  const [lang] = useLang()
+  const t = UI[lang]
   const [overchargeUsed, setOverchargeUsed] = useState(false)
   const [challenge, setChallenge] = useState<ReturnType<typeof pickQuestion> | null>(null)
   const [timeLeft, setTimeLeft] = useState(15)
@@ -161,7 +165,7 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
   return (
     <section className="panel space-y-4" aria-label="Arena de combate">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="pixel text-xs text-amber-300">Arena PvE · Turno {state.turn}</h2>
+        <h2 className="pixel text-xs text-amber-300">{t.arenaTitle(state.turn)}</h2>
         {!finished && (
             <button
               type="button"
@@ -169,7 +173,7 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
               disabled={overchargeUsed || Boolean(challenge)}
               onClick={triggerOvercharge}
             >
-              ⚡ Sobrecarga {overchargeUsed ? '(0/1)' : '(1/1)'}
+              ⚡ {t.overcharge} {overchargeUsed ? '(0/1)' : '(1/1)'}
             </button>
           )}
           {onClose && (
@@ -180,8 +184,8 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FighterCard fighter={state.player} label="Tú" fx={playerFx} animKey={`p-${activeLogLen}`} />
-        <FighterCard fighter={state.enemy} label="Rival IA" fx={enemyFx} animKey={`e-${activeLogLen}`} />
+        <FighterCard fighter={state.player} label={t.you} fx={playerFx} animKey={`p-${activeLogLen}`} />
+        <FighterCard fighter={state.enemy} label={t.rivalAi} fx={enemyFx} animKey={`e-${activeLogLen}`} />
       </div>
 
       {challenge && (
@@ -232,10 +236,10 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
         <div className="rounded-lg border border-amber-300/30 bg-amber-400/10 p-3 text-center space-y-2">
           <p className="pixel text-xs text-amber-300">
             {state.winnerId === 'player'
-              ? '¡Victoria en el duelo!'
+              ? '{t.victory}'
               : state.winnerId === 'enemy'
-                ? 'Derrota en el duelo'
-                : 'Empate técnico'}
+                ? '{t.defeat}'
+                : '{t.draw}'}
           </p>
           {onReset && (
             <button type="button" className="btn !py-1.5 !px-4" onClick={onReset}>
