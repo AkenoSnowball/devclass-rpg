@@ -32,6 +32,7 @@ export interface TurnLog {
   crit: boolean
   evaded: boolean
   overcharged?: boolean
+  spellCast?: boolean
 }
 
 export interface BattleResult {
@@ -85,6 +86,7 @@ export function executeAction(
   turn: number,
   rng: () => number,
   overcharge = false,
+  spell = false,
 ): TurnLog {
   ;(Object.keys(actor.cooldowns) as ActionId[]).forEach((k) => {
     if (actor.cooldowns[k] > 0) actor.cooldowns[k] -= 1
@@ -94,7 +96,7 @@ export function executeAction(
   let healed = 0
   let crit = false
   let evaded = false
-  const ocMult = overcharge ? 1.5 : 1
+  const ocMult = overcharge ? 1.5 : spell ? 1.35 : 1
 
   const calcDamage = (mult: number, extraPen = 0, bonusTrue = 0) => {
     const speedAdv = Math.max(0, (target.spd - actor.spd) * 0.004)
@@ -114,7 +116,8 @@ export function executeAction(
   }
 
   if (action === 'strike') {
-    damage = calcDamage(1.0, 0, Math.round(actor.techPower * 0.45))
+    damage = calcDamage(1.0, spell ? 0.5 : 0, Math.round(actor.techPower * 0.45))
+    if (spell) actor.guard = Math.max(actor.guard, 0.25)
   } else if (action === 'burst') {
     actor.cooldowns.burst = 2
     damage = calcDamage(1.32, 0, Math.round(actor.techPower * 0.6))
@@ -139,6 +142,7 @@ export function executeAction(
     crit,
     evaded,
     ...(overcharge && action !== 'patch' ? { overcharged: true } : {}),
+    ...(spell ? { spellCast: true } : {}),
   }
 }
 
@@ -218,6 +222,7 @@ export function playTurn(
   action: ActionId,
   rng: () => number = Math.random,
   overcharge = false,
+  spell = false,
 ): BattleState {
   if (state.winnerId || state.player.hp <= 0 || state.enemy.hp <= 0) return state
 
@@ -235,7 +240,7 @@ export function playTurn(
     if (player.hp <= 0 || enemy.hp <= 0) break
     const isPlayer = actor.id === player.id
     const chosen = isPlayer && actor.cooldowns[act] > 0 ? 'strike' : act
-    nextLog.push(executeAction(actor, target, chosen, state.turn, rng, isPlayer && overcharge))
+    nextLog.push(executeAction(actor, target, chosen, state.turn, rng, isPlayer && overcharge, isPlayer && spell))
   }
 
   const winnerId =
