@@ -31,6 +31,7 @@ export interface TurnLog {
   healed: number
   crit: boolean
   evaded: boolean
+  overcharged?: boolean
 }
 
 export interface BattleResult {
@@ -83,6 +84,7 @@ export function executeAction(
   action: ActionId,
   turn: number,
   rng: () => number,
+  overcharge = false,
 ): TurnLog {
   ;(Object.keys(actor.cooldowns) as ActionId[]).forEach((k) => {
     if (actor.cooldowns[k] > 0) actor.cooldowns[k] -= 1
@@ -92,6 +94,7 @@ export function executeAction(
   let healed = 0
   let crit = false
   let evaded = false
+  const ocMult = overcharge ? 1.5 : 1
 
   const calcDamage = (mult: number, extraPen = 0, bonusTrue = 0) => {
     const speedAdv = Math.max(0, (target.spd - actor.spd) * 0.004)
@@ -102,8 +105,8 @@ export function executeAction(
     crit = rng() < actor.critChance
     const pen = Math.min(0.85, actor.penetration + extraPen)
     const effectiveDef = Math.max(0, target.def * (1 - pen))
-    const raw = actor.atk * mult * (crit ? 1.65 : 1)
-    const mitigated = Math.max(5, raw - effectiveDef * 0.55) + bonusTrue
+    const raw = actor.atk * mult * ocMult * (crit ? 1.65 : 1)
+    const mitigated = Math.max(5, raw - effectiveDef * 0.55) + Math.round(bonusTrue * ocMult)
     const afterGuard = Math.max(3, Math.round(mitigated * (1 - target.guard)))
     target.guard = 0
     target.hp = Math.max(0, target.hp - afterGuard)
@@ -126,7 +129,17 @@ export function executeAction(
     actor.guard = 0.35
   }
 
-  return { turn, actor: actor.id, action, target: target.id, damage, healed, crit, evaded }
+  return {
+    turn,
+    actor: actor.id,
+    action,
+    target: target.id,
+    damage,
+    healed,
+    crit,
+    evaded,
+    ...(overcharge && action !== 'patch' ? { overcharged: true } : {}),
+  }
 }
 
 export function simulateMatch(aLevels: Levels, bLevels: Levels, rng: () => number = Math.random, maxTurns = 30): BattleResult {
@@ -200,7 +213,12 @@ export function createBattleState(playerLevels: Levels, enemyLevels: Levels, pla
   }
 }
 
-export function playTurn(state: BattleState, action: ActionId, rng: () => number = Math.random): BattleState {
+export function playTurn(
+  state: BattleState,
+  action: ActionId,
+  rng: () => number = Math.random,
+  overcharge = false,
+): BattleState {
   if (state.winnerId || state.player.hp <= 0 || state.enemy.hp <= 0) return state
 
   const player: Fighter = { ...state.player, cooldowns: { ...state.player.cooldowns } }
@@ -215,8 +233,9 @@ export function playTurn(state: BattleState, action: ActionId, rng: () => number
 
   for (const [actor, target, act] of queue) {
     if (player.hp <= 0 || enemy.hp <= 0) break
-    const chosen = actor.id === player.id && actor.cooldowns[act] > 0 ? 'strike' : act
-    nextLog.push(executeAction(actor, target, chosen, state.turn, rng))
+    const isPlayer = actor.id === player.id
+    const chosen = isPlayer && actor.cooldowns[act] > 0 ? 'strike' : act
+    nextLog.push(executeAction(actor, target, chosen, state.turn, rng, isPlayer && overcharge))
   }
 
   const winnerId =
