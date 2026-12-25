@@ -9,6 +9,7 @@ import { MobileHud } from './components/MobileHud'
 import { BattleArena } from './components/BattleArena'
 import { Sprite } from './components/Sprite'
 import { BrandHeader } from './components/BrandHeader'
+import { IntroOrbit } from './components/IntroOrbit'
 import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
 import { buildShareUrl, empty, isVisit, load, loadOwn, save } from './logic/shareUrl'
@@ -33,6 +34,15 @@ function App() {
   const [muted, setMuted] = useState(sfx.isMuted)
   const [discovered, setDiscovered] = useState(loadDiscovered)
   const [showDex, setShowDex] = useState(false)
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      if (sessionStorage.getItem('devclass_intro_seen_v1')) return false
+      sessionStorage.setItem('devclass_intro_seen_v1', '1')
+      return true
+    } catch {
+      return false
+    }
+  })
   const [battle, setBattle] = useState<BattleState | null>(null)
   const [rival, setRival] = useState<number[] | null>(null)
   const [rankedRival, setRankedRival] = useState(false)
@@ -171,6 +181,7 @@ function App() {
 
   return (
     <main className="mx-auto max-w-5xl p-4 pb-24 md:pb-6">
+      {showIntro && <IntroOrbit onDone={() => setShowIntro(false)} />}
       <BrandHeader
         discoveredCount={discovered.length}
         totalClasses={CLASSES.length}
