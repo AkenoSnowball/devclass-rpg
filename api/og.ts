@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 const BRANCH_ORDER = [
   'front', 'front', 'front', 'front', 'front',
   'back', 'back', 'back', 'back', 'back',
@@ -30,6 +33,20 @@ const CLASSES = [
   { name: 'Leyenda', req: ['front', 'back', 'data', 'ops'] as Branch[], color: '#fff1a8', motto: 'El stack entero te obedece.' },
 ]
 
+const slugify = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-')
+
+function loadHeroSpriteDataUri(heroName: string): string | null {
+  try {
+    const slug = slugify(heroName)
+    const filePath = join(process.cwd(), 'public', 'assets', 'characters', `${slug}.png`)
+    const base64 = readFileSync(filePath).toString('base64')
+    return `data:image/png;base64,${base64}`
+  } catch {
+    return null
+  }
+}
+
 function evalHero(code: string) {
   const points: Record<Branch, number> = { front: 0, back: 0, data: 0, ops: 0 }
   if (/^h-[0-3]+$/.test(code)) {
@@ -52,6 +69,8 @@ export default {
     try {
       const code = new URL(request.url).searchParams.get('h') ?? ''
       const { points, hero, level, stars } = evalHero(code)
+      const spriteUri = loadHeroSpriteDataUri(hero.name)
+
       const bars = (['front', 'back', 'data', 'ops'] as Branch[])
         .map((b, idx) => {
           const y = 315 + idx * 54
@@ -64,6 +83,10 @@ export default {
         })
         .join('')
 
+      const artMarkup = spriteUri
+        ? `<image href="${spriteUri}" x="818" y="110" width="260" height="260" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>`
+        : `<text x="948" y="310" text-anchor="middle" fill="${hero.color}" font-family="monospace" font-size="130">★</text>`
+
       const svg = `<svg xmlns="http://w3.org" width="1200" height="630" viewBox="0 0 1200 630">
         <rect width="1200" height="630" fill="#06262b"/>
         <rect x="14" y="14" width="1172" height="602" rx="24" fill="none" stroke="${hero.color}" stroke-width="12"/>
@@ -73,9 +96,9 @@ export default {
         <text x="64" y="268" fill="#c9e8e0" font-family="monospace" font-size="22">${hero.motto}</text>
         ${bars}
         <rect x="760" y="64" width="376" height="502" rx="24" fill="#0a3a3d" stroke="${hero.color}" stroke-width="6"/>
-        <text x="948" y="310" text-anchor="middle" fill="${hero.color}" font-family="monospace" font-size="130">★</text>
-        <text x="948" y="430" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="24" font-weight="bold">devclass-rpg</text>
-        <text x="948" y="470" text-anchor="middle" fill="#9fe3d2" font-family="monospace" font-size="18">Descubre tu clase</text>
+        ${artMarkup}
+        <text x="948" y="438" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="24" font-weight="bold">devclass-rpg.vercel.app</text>
+        <text x="948" y="476" text-anchor="middle" fill="#9fe3d2" font-family="monospace" font-size="18">Descubre tu clase</text>
       </svg>`
 
       return new Response(svg, {
