@@ -10,20 +10,20 @@ export interface TcgFrameTheme {
   inner: string
   highlight: string
   shadow: string
-  holoAlpha: number
+  glowAlpha: number
 }
 
 const RARITY_THEMES: TcgFrameTheme[] = [
-  // 0: Común (Acero / Plata)
-  { outer: '#8fa4b0', inner: '#c8d6de', highlight: '#eef6fa', shadow: '#3c4c57', holoAlpha: 0.05 },
-  // 1: Rara (Cobalto)
-  { outer: '#3b82f6', inner: '#7dd3fc', highlight: '#e0f2fe', shadow: '#1e3a8a', holoAlpha: 0.14 },
-  // 2: Épica (Oro clásico)
-  { outer: '#e5a91a', inner: '#ffd23f', highlight: '#fff3b0', shadow: '#7c4d00', holoAlpha: 0.22 },
-  // 3: Mítica (Amatista)
-  { outer: '#a855f7', inner: '#e879f9', highlight: '#fae8ff', shadow: '#581c87', holoAlpha: 0.3 },
-  // 4: Legendaria (Prisma)
-  { outer: '#f43f5e', inner: '#ffd23f', highlight: '#5fe0c0', shadow: '#6b21a8', holoAlpha: 0.38 },
+  // 0: Común (Acero rúnico)
+  { outer: '#64748b', inner: '#94a3b8', highlight: '#e2e8f0', shadow: '#1e293b', glowAlpha: 0.14 },
+  // 1: Rara (Zafiro arcano)
+  { outer: '#2563eb', inner: '#38bdf8', highlight: '#bae6fd', shadow: '#172554', glowAlpha: 0.24 },
+  // 2: Épica (Oro forjado)
+  { outer: '#d97706', inner: '#ffd23f', highlight: '#fff1a8', shadow: '#451a03', glowAlpha: 0.34 },
+  // 3: Mítica (Amatista astral)
+  { outer: '#9333ea', inner: '#e879f9', highlight: '#fae8ff', shadow: '#3b0764', glowAlpha: 0.42 },
+  // 4: Legendaria (Prisma estelar)
+  { outer: '#e11d48', inner: '#ffd23f', highlight: '#5fe0c0', shadow: '#4c0519', glowAlpha: 0.5 },
 ]
 
 export function getTcgTheme(tier: number): TcgFrameTheme {
@@ -35,18 +35,18 @@ export function getDominantBranch(points: Record<Branch, number>, req: Branch[])
   return [...candidates].sort((a, b) => points[b] - points[a])[0] ?? 'front'
 }
 
-export function formatSpellCode(tokens: readonly string[]): string {
-  return tokens
-    .join(" ")
-    .replace(/\(\s+/g, "(")
-    .replace(/\s+\)/g, ")")
-    .replace(/\s+\./g, ".")
-}
-
 export function getCardCollectorNumber(heroName: string): string {
   const idx = CLASSES.findIndex((c) => c.name === heroName)
   const num = idx >= 0 ? idx + 1 : 1
   return `${String(num).padStart(2, '0')}/${String(CLASSES.length).padStart(2, '0')}`
+}
+
+export function formatSpellCode(tokens: readonly string[]): string {
+  return tokens
+    .join(' ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s+\./g, '.')
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -123,55 +123,41 @@ function drawSetStamp(ctx: CanvasRenderingContext2D, x: number, y: number, size:
   ctx.restore()
 }
 
-function drawHoloFinish(
-  ctx: CanvasRenderingContext2D,
-  theme: TcgFrameTheme,
-  holoImg: HTMLImageElement | null,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-) {
-  if (theme.holoAlpha <= 0) return
+function drawPixelCornerOrnament(ctx: CanvasRenderingContext2D, cx: number, cy: number, color: string, highlight: string) {
   ctx.save()
-  roundRect(ctx, x, y, w, h, 18)
-  ctx.clip()
-  ctx.globalCompositeOperation = 'screen'
-
-  const beam = ctx.createLinearGradient(x, y, x + w, y + h)
-  beam.addColorStop(0, 'transparent')
-  beam.addColorStop(0.28, `rgba(255, 243, 176, ${theme.holoAlpha})`)
-  beam.addColorStop(0.5, `rgba(95, 224, 192, ${theme.holoAlpha * 1.1})`)
-  beam.addColorStop(0.72, `rgba(255, 122, 200, ${theme.holoAlpha * 0.9})`)
-  beam.addColorStop(1, 'transparent')
-  ctx.fillStyle = beam
-  ctx.fillRect(x, y, w, h)
-
-  if (holoImg) {
-    const pattern = ctx.createPattern(holoImg, 'repeat')
-    if (pattern) {
-      ctx.globalAlpha = Math.min(0.65, theme.holoAlpha * 1.8)
-      ctx.fillStyle = pattern
-      ctx.fillRect(x, y, w, h)
-    }
-  } else {
-    ctx.fillStyle = `rgba(255, 241, 168, ${Math.min(0.55, theme.holoAlpha * 1.6)})`
-    const sparks: [number, number, number][] = [
-      [0.14, 0.2, 6], [0.84, 0.16, 8], [0.24, 0.78, 6], [0.78, 0.72, 8],
-      [0.5, 0.14, 6], [0.12, 0.52, 6], [0.88, 0.48, 6], [0.64, 0.84, 6],
-    ]
-    for (const [rx, ry, sz] of sparks) {
-      const sx = Math.round(x + w * rx)
-      const sy = Math.round(y + h * ry)
-      ctx.fillRect(sx - sz, sy - 2, sz * 2 + 4, 4)
-      ctx.fillRect(sx - 2, sy - sz, 4, sz * 2 + 4)
-    }
-  }
-
+  ctx.fillStyle = '#04141a'
+  ctx.fillRect(cx - 14, cy - 14, 28, 28)
+  ctx.fillStyle = color
+  ctx.fillRect(cx - 10, cy - 10, 20, 20)
+  ctx.fillStyle = highlight
+  ctx.fillRect(cx - 6, cy - 6, 8, 8)
   ctx.restore()
 }
 
-export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
+function drawOuterFrameSparks(ctx: CanvasRenderingContext2D, tier: number, theme: TcgFrameTheme) {
+  if (tier <= 0) return
+  ctx.save()
+  const positions = [
+    { sx: 30, sy: 160, sz: 6 },
+    { sx: 1050, sy: 160, sz: 6 },
+    { sx: 30, sy: 720, sz: 7 },
+    { sx: 1050, sy: 720, sz: 7 },
+    { sx: 30, sy: 1180, sz: 6 },
+    { sx: 1050, sy: 1180, sz: 6 },
+    { sx: 540, sy: 24, sz: 7 },
+    { sx: 540, sy: 1326, sz: 7 },
+  ]
+  const count = Math.min(positions.length, 2 + tier * 2)
+  for (let i = 0; i < count; i++) {
+    const { sx, sy, sz } = positions[i]
+    ctx.fillStyle = i % 2 === 0 ? theme.highlight : '#5fe0c0'
+    ctx.fillRect(sx - sz, sy - 2, sz * 2 + 4, 4)
+    ctx.fillRect(sx - 2, sy - sz, 4, sz * 2 + 4)
+  }
+  ctx.restore()
+}
+
+export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   const lang = getLang()
   const t = UI[lang]
 
@@ -201,7 +187,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
     }
   }
 
-  const [scene, sprite, emblem, orbFront, orbBack, orbData, orbOps, holoImg, stampImg] = await Promise.all([
+  const [scene, sprite, emblem, orbFront, orbBack, orbData, orbOps, stampImg] = await Promise.all([
     loadSelector('.card [data-scene]', 900, 560),
     loadSelector('.card [data-sprite]', 520, 520),
     loadOptionalImage('/assets/brand/emblema.png'),
@@ -209,7 +195,6 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
     loadOptionalImage('/assets/tcg/energy-back.png'),
     loadOptionalImage('/assets/tcg/energy-data.png'),
     loadOptionalImage('/assets/tcg/energy-ops.png'),
-    loadOptionalImage('/assets/tcg/holo-foil.png'),
     loadOptionalImage('/assets/tcg/set-stamp.png'),
   ])
 
@@ -235,183 +220,196 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
   const x = c.getContext('2d')!
   x.imageSmoothingEnabled = false
 
-  // 1. Cuerpo base y borde metálico TCG según rareza
-  const shellGrad = x.createLinearGradient(0, 0, 1080, 1350)
-  shellGrad.addColorStop(0, theme.highlight)
-  shellGrad.addColorStop(0.35, theme.inner)
-  shellGrad.addColorStop(0.7, theme.outer)
-  shellGrad.addColorStop(1, theme.shadow)
-  x.fillStyle = shellGrad
-  roundRect(x, 0, 0, 1080, 1350, 36)
+  // 1. Sangrado completo (full-bleed) sin esquinas blancas en ningún visor o feed
+  x.fillStyle = '#04141a'
+  x.fillRect(0, 0, 1080, 1350)
+
+  // Marco exterior dark-fantasy biselado según rareza
+  const frameGrad = x.createLinearGradient(0, 0, 1080, 1350)
+  frameGrad.addColorStop(0, theme.highlight)
+  frameGrad.addColorStop(0.35, theme.inner)
+  frameGrad.addColorStop(0.7, theme.outer)
+  frameGrad.addColorStop(1, theme.shadow)
+  x.fillStyle = frameGrad
+  roundRect(x, 14, 14, 1052, 1322, 26)
   x.fill()
-
-  x.strokeStyle = '#04141a'
-  x.lineWidth = 10
-  roundRect(x, 5, 5, 1070, 1340, 34)
-  x.stroke()
-
-  // Lámina interior de carta con textura sutil
-  const cardBg = x.createLinearGradient(0, 36, 0, 1314)
-  cardBg.addColorStop(0, '#09232e')
-  cardBg.addColorStop(0.45, '#0d363d')
-  cardBg.addColorStop(1, '#06161f')
-  x.fillStyle = cardBg
-  roundRect(x, 34, 34, 1012, 1282, 24)
-  x.fill()
-
-  x.fillStyle = 'rgba(255, 255, 255, 0.025)'
-  for (let py = 44; py < 1308; py += 8) {
-    x.fillRect(42, py, 996, 2)
-  }
 
   x.strokeStyle = '#04141a'
   x.lineWidth = 6
-  roundRect(x, 34, 34, 1012, 1282, 24)
+  roundRect(x, 14, 14, 1052, 1322, 26)
   x.stroke()
 
-  // 2. Cabecera estilo Pokémon TCG: Rareza + Clase a la izquierda | NV estilo HP + Orbe a la derecha
-  const rarityText = tRarity(tier, lang).toUpperCase()
-  x.font = '700 18px "Silkscreen", monospace'
-  const stageW = Math.max(152, x.measureText(rarityText).width + 32)
-  x.fillStyle = theme.inner
-  roundRect(x, 66, 56, stageW, 34, 9)
+  // Interior profundo dark-fantasy con resplandor periférico
+  const bg = x.createLinearGradient(0, 34, 0, 1316)
+  bg.addColorStop(0, '#071923')
+  bg.addColorStop(0.5, '#0b2b34')
+  bg.addColorStop(1, '#051118')
+  x.fillStyle = bg
+  roundRect(x, 34, 34, 1012, 1282, 18)
   x.fill()
+
+  // Aura exterior de rareza en los bordes internos (sin tocar el arte)
+  const borderGlow = x.createRadialGradient(540, 120, 80, 540, 120, 620)
+  borderGlow.addColorStop(0, `${r.hero.color}${Math.round(theme.glowAlpha * 255).toString(16).padStart(2, '0')}`)
+  borderGlow.addColorStop(1, 'transparent')
+  x.fillStyle = borderGlow
+  roundRect(x, 34, 34, 1012, 1282, 18)
+  x.fill()
+
   x.strokeStyle = '#04141a'
+  x.lineWidth = 6
+  roundRect(x, 34, 34, 1012, 1282, 18)
+  x.stroke()
+
+  // Remaches ornamentales pixel art en las 4 esquinas del marco
+  drawPixelCornerOrnament(x, 34, 34, theme.inner, theme.highlight)
+  drawPixelCornerOrnament(x, 1046, 34, theme.inner, theme.highlight)
+  drawPixelCornerOrnament(x, 34, 1316, theme.inner, theme.highlight)
+  drawPixelCornerOrnament(x, 1046, 1316, theme.inner, theme.highlight)
+  drawOuterFrameSparks(x, tier, theme)
+
+  // 2. Cabecera protagonista: Clase + Lema a la izquierda | Rareza + Nivel + Orbe a la derecha
+  const heroTitle = tClassName(r.hero.name, lang).toUpperCase()
+  x.textAlign = 'left'
+  x.textBaseline = 'alphabetic'
+  x.font = '700 48px "Silkscreen", monospace'
+  x.fillStyle = '#04141a'
+  x.fillText(heroTitle, 72, 118, 560)
+  x.fillStyle = r.hero.color
+  x.fillText(heroTitle, 68, 114, 560)
+
+  x.font = '600 19px "JetBrains Mono", monospace'
+  x.fillStyle = '#c9e8e0'
+  x.fillText(tClassMotto(r.hero.name, lang), 68, 150, 590)
+
+  // Píldora de rareza arriba a la derecha
+  const rarityText = tRarity(tier, lang).toUpperCase()
+  x.font = '700 16px "Silkscreen", monospace'
+  const badgeW = Math.max(138, x.measureText(rarityText).width + 28)
+  x.fillStyle = '#04141a'
+  roundRect(x, 1012 - badgeW, 64, badgeW, 32, 8)
+  x.fill()
+  x.strokeStyle = theme.inner
   x.lineWidth = 3
   x.stroke()
   x.textAlign = 'center'
   x.textBaseline = 'middle'
-  x.fillStyle = '#04141a'
-  x.fillText(rarityText, 66 + stageW / 2, 74)
+  x.fillStyle = theme.highlight
+  x.fillText(rarityText, 1012 - badgeW / 2, 81)
 
-  const heroTitle = tClassName(r.hero.name, lang).toUpperCase()
-  x.textAlign = 'left'
-  x.textBaseline = 'alphabetic'
-  x.font = '700 44px "Silkscreen", monospace'
-  x.fillStyle = '#04141a'
-  x.fillText(heroTitle, 70, 146, 610)
-  x.fillStyle = '#f8fffc'
-  x.fillText(heroTitle, 66, 142, 610)
-
-  drawEnergyOrb(x, dominant, 982, 124, 28, orbSprites[dominant])
+  // Nivel + Orbe dominante justo debajo de la rareza
+  drawEnergyOrb(x, dominant, 988, 130, 24, orbSprites[dominant])
   x.textAlign = 'right'
-  x.font = '700 22px "Silkscreen", monospace'
-  x.fillStyle = '#ffd23f'
+  x.textBaseline = 'alphabetic'
   const lvlNum = String(r.level)
-  x.font = '700 44px "Silkscreen", monospace'
-  const numW = x.measureText(lvlNum).width
+  x.font = '700 38px "Silkscreen", monospace'
+  const lvlNumW = x.measureText(lvlNum).width
   x.fillStyle = '#04141a'
-  x.fillText(lvlNum, 944, 146)
-  x.fillStyle = '#ff6b4a'
-  x.fillText(lvlNum, 940, 142)
-  x.font = '700 22px "Silkscreen", monospace'
+  x.fillText(lvlNum, 954, 146)
+  x.fillStyle = '#eafff8'
+  x.fillText(lvlNum, 950, 142)
+  x.font = '700 20px "Silkscreen", monospace'
   x.fillStyle = '#ffd23f'
-  x.fillText(t.lvlShort.toUpperCase(), 940 - numW - 10, 142)
+  x.fillText(t.lvlShort.toUpperCase(), 950 - lvlNumW - 8, 142)
 
-  // 3. Marco de Arte Metálico + Escenario + Sprite
+  // 3. Ventana de Arte 100% nítida y saturada (sin filtros ni velos encima)
   const frameX = 68
-  const frameY = 166
+  const frameY = 178
   const frameW = 944
-  const frameH = 472
+  const frameH = 516
 
-  const artBevel = x.createLinearGradient(frameX, frameY, frameX + frameW, frameY + frameH)
-  artBevel.addColorStop(0, theme.highlight)
-  artBevel.addColorStop(0.5, theme.outer)
-  artBevel.addColorStop(1, theme.shadow)
-  x.fillStyle = artBevel
-  roundRect(x, frameX - 10, frameY - 10, frameW + 20, frameH + 20, 18)
+  const stageBevel = x.createLinearGradient(frameX, frameY, frameX + frameW, frameY + frameH)
+  stageBevel.addColorStop(0, theme.highlight)
+  stageBevel.addColorStop(0.5, theme.outer)
+  stageBevel.addColorStop(1, theme.shadow)
+  x.fillStyle = stageBevel
+  roundRect(x, frameX - 8, frameY - 8, frameW + 16, frameH + 16, 16)
   x.fill()
   x.strokeStyle = '#04141a'
   x.lineWidth = 5
   x.stroke()
 
   x.save()
-  roundRect(x, frameX, frameY, frameW, frameH, 12)
+  roundRect(x, frameX, frameY, frameW, frameH, 10)
   x.clip()
+
   x.drawImage(scene, frameX, frameY, frameW, frameH)
 
-  const heroGlow = x.createRadialGradient(540, frameY + 245, 24, 540, frameY + 245, 250)
-  heroGlow.addColorStop(0, `${r.hero.color}55`)
-  heroGlow.addColorStop(1, 'transparent')
-  x.fillStyle = heroGlow
+  const behindAura = x.createRadialGradient(540, frameY + 252, 20, 540, frameY + 252, 235)
+  behindAura.addColorStop(0, `${r.hero.color}66`)
+  behindAura.addColorStop(0.65, `${r.hero.color}22`)
+  behindAura.addColorStop(1, 'transparent')
+  x.fillStyle = behindAura
   x.fillRect(frameX, frameY, frameW, frameH)
 
-  x.drawImage(sprite, 336, frameY + 34, 408, 408)
+  x.drawImage(sprite, 326, frameY + 32, 428, 428)
+
+  const starsStr = '★'.repeat(r.stars)
+  x.textAlign = 'center'
+  x.textBaseline = 'alphabetic'
+  x.font = '700 38px "Silkscreen", monospace'
+  x.lineWidth = 8
+  x.strokeStyle = '#04141a'
+  x.strokeText(starsStr, 540, frameY + frameH - 18)
+  x.fillStyle = '#ffd23f'
+  x.fillText(starsStr, 540, frameY + frameH - 18)
   x.restore()
 
-  drawHoloFinish(x, theme, holoImg, frameX, frameY, frameW, frameH)
   x.strokeStyle = '#04141a'
   x.lineWidth = 4
-  roundRect(x, frameX, frameY, frameW, frameH, 12)
+  roundRect(x, frameX, frameY, frameW, frameH, 10)
   x.stroke()
 
-  // 4. Barra tipo Pokédex pegada debajo del arte (Estrellas + Lema)
-  const dexY = frameY + frameH + 14
-  const dexGrad = x.createLinearGradient(68, dexY, 1012, dexY)
-  dexGrad.addColorStop(0, theme.shadow)
-  dexGrad.addColorStop(0.5, theme.outer)
-  dexGrad.addColorStop(1, theme.shadow)
-  x.fillStyle = dexGrad
-  roundRect(x, 68, dexY, 944, 52, 10)
-  x.fill()
-  x.strokeStyle = '#04141a'
-  x.lineWidth = 4
-  x.stroke()
-
-  x.textAlign = 'left'
-  x.textBaseline = 'middle'
-  x.font = '700 22px "Silkscreen", monospace'
-  const starsStr = '★'.repeat(r.stars)
-  x.lineWidth = 4
-  x.strokeStyle = '#04141a'
-  x.strokeText(starsStr, 88, dexY + 27)
-  x.fillStyle = '#fff3b0'
-  x.fillText(starsStr, 88, dexY + 27)
-  const starsW = x.measureText(starsStr).width
-
-  x.font = '600 19px "JetBrains Mono", monospace'
-  x.fillStyle = '#04141a'
-  x.fillText(tClassMotto(r.hero.name, lang), 88 + starsW + 18, dexY + 27, 904 - starsW)
-
-  // 5. Bloque de Ataque / Conjuro Principal estilo TCG
+  // 4. Habilidad Firma estilo Terminal Arcana (sin barra tipo Pokédex)
   const spell = getClassSpell(r.hero.name)
   const spellName = (lang === 'en' ? spell.nameEn : spell.nameEs).toUpperCase()
   const spellCode = formatSpellCode(spell.tokens)
-  const spellY = dexY + 72
+  const sigY = frameY + frameH + 24
 
-  x.fillStyle = 'rgba(4, 20, 26, 0.72)'
-  roundRect(x, 68, spellY, 944, 114, 14)
+  x.fillStyle = '#05141d'
+  roundRect(x, 68, sigY, 944, 126, 14)
   x.fill()
-  x.strokeStyle = `${theme.inner}88`
+  x.strokeStyle = `${r.hero.color}99`
   x.lineWidth = 3
   x.stroke()
 
+  x.fillStyle = r.hero.color
+  roundRect(x, 68, sigY, 12, 126, 6)
+  x.fill()
+
   const costBranches: Branch[] = r.hero.req.length > 0 ? r.hero.req.slice(0, 2) : [dominant]
   costBranches.forEach((b, idx) => {
-    drawEnergyOrb(x, b, 112 + idx * 44, spellY + 57, 18, orbSprites[b])
+    drawEnergyOrb(x, b, 114 + idx * 42, sigY + 63, 18, orbSprites[b])
   })
 
-  const textStartX = 112 + costBranches.length * 44 + 14
+  const codeStartX = 114 + costBranches.length * 42 + 14
   x.textAlign = 'left'
   x.textBaseline = 'alphabetic'
+  x.font = '700 13px "JetBrains Mono", monospace'
+  x.fillStyle = '#5fe0c099'
+  x.fillText(lang === 'en' ? '// SIGNATURE_ABILITY' : '// HABILIDAD_FIRMA', codeStartX, sigY + 32)
+
   x.font = '700 23px "Silkscreen", monospace'
   x.fillStyle = '#ffd23f'
-  x.fillText(spellName, textStartX, spellY + 48, 560)
+  x.fillText(spellName, codeStartX, sigY + 66, 580)
 
-  x.font = '600 19px "JetBrains Mono", monospace'
+  x.font = '600 20px "JetBrains Mono", monospace'
   x.fillStyle = '#5fe0c0'
-  x.fillText(spellCode, textStartX, spellY + 84, 580)
+  x.fillText(`> ${spellCode}`, codeStartX, sigY + 102, 600)
 
   const spellPower = 20 + r.level * 5
   x.textAlign = 'right'
-  x.font = '700 34px "Silkscreen", monospace'
+  x.font = '700 13px "Silkscreen", monospace'
+  x.fillStyle = '#9fe3d2'
+  x.fillText('PWR', 984, sigY + 38)
+  x.font = '700 36px "Silkscreen", monospace'
   x.fillStyle = '#eafff8'
-  x.fillText(`${spellPower}`, 986, spellY + 68)
+  x.fillText(`${spellPower}`, 984, sigY + 84)
 
-  // 6. Panel de las 4 estadísticas con iconos de energía (2x2)
-  const statsY = spellY + 130
-  x.fillStyle = 'rgba(4, 20, 26, 0.76)'
-  roundRect(x, 68, statsY, 944, 306, 16)
+  // 5. Atributos compactos y expresivos (2x2)
+  const statsY = sigY + 146
+  x.fillStyle = 'rgba(4, 18, 25, 0.84)'
+  roundRect(x, 68, statsY, 944, 292, 16)
   x.fill()
   x.strokeStyle = '#5fe0c044'
   x.lineWidth = 3
@@ -422,7 +420,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
     const col = idx % 2
     const row = Math.floor(idx / 2)
     const bx = 98 + col * 456
-    const by = statsY + 52 + row * 136
+    const by = statsY + 50 + row * 130
     const bw = 424
     const cur = r.points[b]
     const max = maxPoints(b)
@@ -443,6 +441,9 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
     x.fillStyle = '#020b0f'
     roundRect(x, bx, by + 16, bw, 26, 8)
     x.fill()
+    x.strokeStyle = 'rgba(255, 255, 255, 0.08)'
+    x.lineWidth = 2
+    x.stroke()
 
     if (pct > 0) {
       const fillW = Math.max(20, Math.round(bw * pct))
@@ -450,29 +451,28 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
       roundRect(x, bx, by + 16, fillW, 26, 8)
       x.fill()
 
-      x.fillStyle = 'rgba(255, 255, 255, 0.24)'
+      x.fillStyle = 'rgba(255, 255, 255, 0.32)'
       x.fillRect(bx + 4, by + 19, Math.max(8, fillW - 8), 5)
     }
   })
 
-  // 7. Pie de colección TCG: Emblema + URL de serie + Sello S1 + #XX/12
-  const footerY = 1262
+  // 6. Firma visual limpia de marca en el pie (sin URL larga)
+  const footerY = 1266
   if (emblem) {
-    x.drawImage(emblem, 68, footerY - 26, 36, 36)
+    x.drawImage(emblem, 68, footerY - 26, 38, 38)
   }
-  const cleanUrl = url.replace(/^https?:\/\//, '').split('#')[0]
   x.textAlign = 'left'
   x.textBaseline = 'middle'
-  x.fillStyle = '#9fe3d2'
-  x.font = '600 17px "JetBrains Mono", monospace'
-  x.fillText(cleanUrl, emblem ? 114 : 68, footerY - 7, 720)
+  x.font = '700 22px "Silkscreen", monospace'
+  x.fillStyle = '#ffd23f'
+  x.fillText('DEVCLASS RPG', emblem ? 118 : 68, footerY - 6)
 
   const collectorNum = getCardCollectorNumber(r.hero.name)
   x.textAlign = 'right'
-  x.font = '700 18px "Silkscreen", monospace'
-  x.fillStyle = '#ffd23f'
-  x.fillText(collectorNum, 962, footerY - 7)
-  drawSetStamp(x, 974, footerY - 25, 36, stampImg)
+  x.font = '700 20px "Silkscreen", monospace'
+  x.fillStyle = '#9fe3d2'
+  x.fillText(collectorNum, 962, footerY - 6)
+  drawSetStamp(x, 974, footerY - 25, 38, stampImg)
 
   const slug = r.hero.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
   const blob = await new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error('canvas'))), 'image/png'))
