@@ -10,6 +10,7 @@ import { BattleArena } from './components/BattleArena'
 import { Sprite } from './components/Sprite'
 import { BrandHeader } from './components/BrandHeader'
 import { IntroOrbit } from './components/IntroOrbit'
+import { buildSampleLevels, hasSeenTutorial, TutorialModal } from './components/TutorialModal'
 import { CLASSES } from './data/classes'
 import { calculate } from './logic/classCalculator'
 import { buildShareUrl, empty, isVisit, load, loadOwn, save } from './logic/shareUrl'
@@ -34,6 +35,7 @@ function App() {
   const [muted, setMuted] = useState(sfx.isMuted)
   const [discovered, setDiscovered] = useState(loadDiscovered)
   const [showDex, setShowDex] = useState(false)
+  const [showTutorial, setShowTutorial] = useState(() => !isVisit() && !hasSeenTutorial())
   const [showIntro, setShowIntro] = useState(() => {
     try {
       if (sessionStorage.getItem('devclass_intro_seen_v1')) return false
@@ -194,6 +196,10 @@ function App() {
         totalClasses={CLASSES.length}
         muted={muted}
         onOpenDex={() => setShowDex(true)}
+        onOpenGuide={() => {
+          trackEvent('tutorial_opened', { source: 'header' })
+          setShowTutorial(true)
+        }}
         onToggleMute={() => setMuted(sfx.toggleMute())}
       />
 
@@ -272,6 +278,21 @@ function App() {
 
       <MobileHud r={r} onJump={jumpToCard} />
       {showDex && <CollectionModal discovered={discovered} currentHero={r.hero.name} onClose={() => setShowDex(false)} />}
+      {!showIntro && showTutorial && (
+        <TutorialModal
+          onClose={() => setShowTutorial(false)}
+          onTrySample={
+            !visit
+              ? () => {
+                  trackEvent('tutorial_sample_applied')
+                  sfx.summon()
+                  update(buildSampleLevels())
+                  setShowTutorial(false)
+                }
+              : undefined
+          }
+        />
+      )}
     </main>
   )
 }

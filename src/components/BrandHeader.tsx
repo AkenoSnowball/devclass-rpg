@@ -6,22 +6,17 @@ export interface BrandHeaderProps {
   totalClasses: number
   muted: boolean
   onOpenDex: () => void
+  onOpenGuide: () => void
   onToggleMute: () => void
 }
 
 function EmblemFallback() {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      className="h-11 w-11 shrink-0 drop-shadow-[0_3px_0_#04141a]"
-      aria-hidden="true"
-    >
-      <path fill="#04141a" d="M2 1h12v8h-1v2h-1v2h-2v1H9v1H7v-1H6v-1H4v-2H3V9H2z" />
-      <path fill="#ffd23f" d="M3 2h10v7H9v1H7V9H3z" />
-      <path fill="#0c2b3a" d="M4 3h8v5h-1v2h-2v2H7v-2H5V8H4z" />
-      <path fill="#5fe0c0" d="M6 5h1v1H6zm3 0h1v1H9zM5 6h1v2H5zm5 0h1v2h-1zM6 8h1v1H6zm3 0h1v1H9z" />
-      <path fill="#fff1a8" d="M7 4h2v1H8v4h1v1H7V9h1V5H7z" />
+    <svg viewBox="0 0 16 16" className="h-11 w-11 shrink-0" shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="3" y="1" width="10" height="11" fill="#ffd23f" />
+      <rect x="4" y="2" width="8" height="9" fill="#07262a" />
+      <rect x="7" y="3" width="2" height="7" fill="#4ee6a8" />
+      <rect x="5" y="5" width="6" height="2" fill="#4ee6a8" />
     </svg>
   )
 }
@@ -31,6 +26,7 @@ export function BrandHeader({
   totalClasses,
   muted,
   onOpenDex,
+  onOpenGuide,
   onToggleMute,
 }: BrandHeaderProps) {
   const [emblemMissing, setEmblemMissing] = useState(false)
@@ -39,7 +35,7 @@ export function BrandHeader({
   const t = UI[lang]
 
   return (
-    <header className="panel mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300/20 bg-[#07262a]/85 px-4 py-3">
       <div className="flex items-center gap-3">
         {!emblemMissing ? (
           <img
@@ -53,8 +49,7 @@ export function BrandHeader({
         ) : (
           <EmblemFallback />
         )}
-
-        <div className="min-w-0">
+        <div>
           {!logoMissing ? (
             <img
               src="/assets/brand/logo-titulo.png"
@@ -65,18 +60,20 @@ export function BrandHeader({
               draggable={false}
             />
           ) : (
-            <h1 className="pixel text-lg sm:text-xl text-amber-300 leading-none">
-              DevClass RPG
-            </h1>
+            <h1 className="pixel text-sm text-amber-300">DevClass RPG</h1>
           )}
-          <p className="mt-1 text-xs text-emerald-100/80">
-            {t.tagline}
-          </p>
+          <p className="text-xs text-emerald-200/75">{t.tagline}</p>
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 shrink-0">
-        <button type="button" className="btn alt !py-2 !px-3" onClick={() => setLang(lang === 'es' ? 'en' : 'es')}>{lang === 'es' ? 'EN' : 'ES'}</button><button type="button" className="btn alt !py-2 !px-3" onClick={onOpenDex}>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn alt !py-2 !px-3" aria-label={t.guideAria} onClick={onOpenGuide}>
+          ? {t.guide}
+        </button>
+        <button type="button" className="btn alt !py-2 !px-3" onClick={() => setLang(lang === 'es' ? 'en' : 'es')}>
+          {lang === 'es' ? 'EN' : 'ES'}
+        </button>
+        <button type="button" className="btn alt !py-2 !px-3" onClick={onOpenDex}>
           {t.grimoire} {discoveredCount}/{totalClasses}
         </button>
         <button type="button" className="btn alt !py-2 !px-3" onClick={onToggleMute}>

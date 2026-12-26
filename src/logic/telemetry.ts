@@ -14,6 +14,8 @@ export type FunnelEvent =
   | 'overcharge_used'
   | 'spell_used'
   | 'streak_updated'
+  | 'tutorial_opened'
+  | 'tutorial_sample_applied'
 
 export function trackEvent(event: FunnelEvent, meta?: Record<string, string | number>) {
   if (typeof window === 'undefined') return

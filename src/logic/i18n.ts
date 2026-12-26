@@ -116,7 +116,7 @@ export const tRarity = (tier: number, lang: Lang): string => RARITY_MAP[lang][Ma
 export const UI = {
   es: {
     tagline: 'Marca tu stack (1 a 3 estrellas), invoca tu héroe y compite en la arena.',
-    grimoire: 'Grimorio', summonHero: 'Invocar héroe', challengeDuel: 'Retar a duelo',
+    guide: 'Guía', guideAria: 'Abrir guía rápida', grimoire: 'Grimorio', summonHero: 'Invocar héroe', challengeDuel: 'Retar a duelo',
     createMine: 'Crea tu héroe', createMineToChallenge: 'Crea tu héroe para retarlo',
     findRival: 'Buscar rival', streak: 'Racha', arenaStreak: 'Racha Arena', best: 'Récord',
     titleBadge: 'Título: Campeón', download: 'Descargar', send: 'Enviar',
@@ -155,7 +155,7 @@ export const UI = {
   },
   en: {
     tagline: 'Rate your stack (1 to 3 stars), summon your hero, and battle in the arena.',
-    grimoire: 'Grimoire', summonHero: 'Summon hero', challengeDuel: 'Challenge duel',
+    guide: 'Guide', guideAria: 'Open quick guide', grimoire: 'Grimoire', summonHero: 'Summon hero', challengeDuel: 'Challenge duel',
     createMine: 'Create your hero', createMineToChallenge: 'Create your hero to duel',
     findRival: 'Find rival', streak: 'Streak', arenaStreak: 'Arena Streak', best: 'Best',
     titleBadge: 'Title: Champion', download: 'Download', send: 'Share',
