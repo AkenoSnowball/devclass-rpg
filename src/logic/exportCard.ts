@@ -186,34 +186,9 @@ function drawCrispManifestation(
   dw: number,
   dh: number,
 ) {
-  const nativeW = 96
-  const nativeH = 128
-  const off = document.createElement('canvas')
-  off.width = nativeW
-  off.height = nativeH
-  const ox = off.getContext('2d')!
-  ox.imageSmoothingEnabled = false
-
-  const srcW = img.naturalWidth || img.width || nativeW
-  const srcH = img.naturalHeight || img.height || nativeH
-
-  if (srcW >= nativeW && srcH >= nativeH) {
-    const stepX = srcW / nativeW
-    const stepY = srcH / nativeH
-    for (let gy = 0; gy < nativeH; gy++) {
-      const sy = Math.min(srcH - 1, Math.floor((gy + 0.5) * stepY))
-      for (let gx = 0; gx < nativeW; gx++) {
-        const sx = Math.min(srcW - 1, Math.floor((gx + 0.5) * stepX))
-        ox.drawImage(img, sx, sy, 1, 1, gx, gy, 1, 1)
-      }
-    }
-  } else {
-    ox.drawImage(img, 0, 0, nativeW, nativeH)
-  }
-
   ctx.save()
   ctx.imageSmoothingEnabled = false
-  ctx.drawImage(off, dx, dy, dw, dh)
+  ctx.drawImage(img, dx, dy, dw, dh)
   ctx.restore()
 }
 
