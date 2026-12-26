@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CLASSES } from '../data/classes'
 import { SKILLS } from '../data/skills'
+import { trackEvent } from '../logic/telemetry'
 import { getClassSpell, type ClassSpell } from '../data/spells'
 import type { ActionId, BattleState, Fighter, TurnLog } from '../logic/battleEngine'
 import { pickQuestion, type Tier } from '../logic/quiz'
@@ -222,6 +223,7 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
   useEffect(() => {
     if (!challenge) return
     if (timeLeft <= 0) {
+      trackEvent('overcharge_used', { outcome: 'timeout', skill: challenge.skillId })
       setChallenge(null)
       onAction('strike', false, false)
       return
@@ -233,6 +235,7 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
   useEffect(() => {
     if (!activeSpell) return
     if (spellTime <= 0) {
+      trackEvent('spell_used', { outcome: 'timeout', hero: state.player.name })
       setActiveSpell(null)
       onAction('strike', false, false)
       return
@@ -253,6 +256,10 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
   }
 
   const answerOvercharge = (correct: boolean) => {
+    trackEvent('overcharge_used', {
+      outcome: correct ? 'success' : 'fail',
+      skill: challenge?.skillId ?? 'unknown',
+    })
     setChallenge(null)
     const attackAction: ActionId = state.player.cooldowns.burst === 0 ? 'burst' : 'strike'
     onAction(correct ? attackAction : 'strike', correct, false)
@@ -274,12 +281,14 @@ export function BattleArena({ state, playerLevels, onAction, onReset, onClose }:
     if (!activeSpell) return
     const expected = activeSpell.spell.tokens[activeSpell.step]
     if (token !== expected) {
+      trackEvent('spell_used', { outcome: 'fail', hero: state.player.name })
       setActiveSpell(null)
       onAction('strike', false, false)
       return
     }
     const nextStep = activeSpell.step + 1
     if (nextStep >= activeSpell.spell.tokens.length) {
+      trackEvent('spell_used', { outcome: 'success', hero: state.player.name })
       setActiveSpell(null)
       onAction('strike', false, true)
     } else {

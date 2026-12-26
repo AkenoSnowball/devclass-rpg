@@ -90,6 +90,7 @@ function App() {
   const findRival = () => {
     if (visit || r.total <= 0) return
     const foe = createRival(r.total, streak.current)
+    trackEvent('find_rival', { playerHero: r.hero.name, currentStreak: streak.current })
     setRival(foe)
     setEndingBanner(null)
     startDuelWith(foe, true)
@@ -109,6 +110,12 @@ function App() {
         if (rankedRival) {
           const won = next.winnerId === 'player'
           const outcome = recordDuelOutcome(streak, won, next.player.name)
+          trackEvent('streak_updated', {
+            streak: outcome.next.current,
+            best: outcome.next.best,
+            won: won ? 1 : 0,
+            milestone: outcome.milestone ?? 'none',
+          })
           setStreak(outcome.next)
           saveStreak(outcome.next)
           if (outcome.milestone === 'title') {
