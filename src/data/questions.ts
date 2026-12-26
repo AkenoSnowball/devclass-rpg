@@ -39,7 +39,7 @@ export const QUESTIONS: Question[] = [
   ...bank('TypeScript', 2, [
     ['¿Qué tipo exige comprobar su tipo antes de operar sobre el valor?', 'unknown', ['any', 'never', 'object']],
     ['¿Qué utilidad hace opcionales todas las propiedades de un tipo T?', 'Partial<T>', ['Required<T>', 'Pick<T>', 'Readonly<T>']],
-    ['¿Qué operador acota un tipo unión en tiempo de compilación y ejecución?', 'typeof / instanceof', ['as any', 'declare', 'keyof']],
+    ['¿Qué operador acota un tipo unión en tiempo de compilación y ejecución?', 'typeof', ['as any', 'declare', 'keyof']],
   ]),
   ...bank('TypeScript', 3, [
     ['¿Qué tipo representa una rama inalcanzable en un switch exhaustivo?', 'never', ['void', 'unknown', 'undefined']],
@@ -105,7 +105,7 @@ export const QUESTIONS: Question[] = [
   ]),
   ...bank('Python', 3, [
     ['¿Qué imprime?', '[1, 2]', ['[1]', '[2]', 'Error'], 'def f(x, acc=[]):\n    acc.append(x)\n    return acc\nf(1)\nprint(f(2))'],
-    ['¿Qué bloque garantiza liberar recursos aunque ocurra una excepción?', 'with (context manager)', ['lambda', 'pass', 'global']],
+    ['¿Qué bloque garantiza liberar recursos aunque ocurra una excepción?', 'with', ['lambda', 'pass', 'global']],
     ['¿Qué limita el GIL en CPython?', 'Ejecución simultánea de bytecode Python en múltiples hilos CPU', ['El tamaño máximo de listas', 'El uso de procesos con multiprocessing', 'Las operaciones de red async']],
   ]),
   ...bank('Node.js', 2, [
@@ -126,7 +126,7 @@ export const QUESTIONS: Question[] = [
 ]),
 ...bank('PHP', 3, [
 ['¿Qué declaración activa validación estricta de tipos escalares por archivo?', 'declare(strict_types=1);', ['use strict;', 'ini_set("strict", 1);', 'type_strict(true);']],
-['¿Qué interfaz permite recorrer un objeto con foreach de forma personalizada?', 'Iterator / IteratorAggregate', ['Serializable', 'Countable', 'ArrayAccess']],
+['¿Qué interfaz permite recorrer un objeto con foreach de forma personalizada?', 'Iterator', ['Serializable', 'Countable', 'ArrayAccess']],
 ['¿Qué operador asigna un valor por defecto solo si la variable es null o no existe?', '??', ['?:', '&&', '===']],
 ]),
 ...bank('C#', 2, [
@@ -141,7 +141,7 @@ export const QUESTIONS: Question[] = [
 ]),
 ...bank('Go', 2, [
 ['¿Con qué palabra clave se lanza una goroutine concurrente?', 'go', ['async', 'spawn', 'thread']],
-['¿Qué primitiva comunica y sincroniza datos de forma segura entre goroutines?', 'channel (chan)', ['slice', 'map', 'struct']],
+['¿Qué primitiva comunica y sincroniza datos de forma segura entre goroutines?', 'chan', ['slice', 'map', 'struct']],
 ['¿Qué palabra programa una función para ejecutarse al salir de la función actual?', 'defer', ['finally', 'atexit', 'recover']],
 ]),
 ...bank('Go', 3, [
@@ -152,7 +152,7 @@ export const QUESTIONS: Question[] = [
 ...bank('Spring Boot', 2, [
 ['¿Qué anotación combina @Configuration, @EnableAutoConfiguration y @ComponentScan?', '@SpringBootApplication', ['@RestController', '@Service', '@Bean']],
 ['¿Qué anotación expone una clase como controlador REST serializando respuestas a JSON?', '@RestController', ['@Controller', '@Repository', '@Component']],
-['¿Qué archivo suele almacenar propiedades de configuración por defecto?', 'application.properties / application.yml', ['pom.xml', 'beans.xml', 'spring.lock']],
+['¿Qué archivo suele almacenar propiedades de configuración por defecto?', 'application.yml', ['pom.xml', 'beans.xml', 'spring.lock']],
 ]),
 ...bank('Spring Boot', 3, [
 ['¿Cuál es la forma recomendada de inyectar dependencias obligatorias en Spring?', 'Por constructor', ['Con @Autowired en atributos privados', 'Con campos static', 'Con new dentro del servicio']],
@@ -201,13 +201,13 @@ export const QUESTIONS: Question[] = [
 ['¿Qué garantiza una consulta cubierta (Covered Query) en MongoDB?', 'Todos los campos filtrados y proyectados están en el índice', ['La colección no tiene índices', 'Usa transacciones multidocumento', 'Lee siempre desde nodos secundarios']],
 ]),
 ...bank('Redis', 2, [
-['¿Qué comando asigna una clave con tiempo de expiración en segundos en una sola operación?', 'SETEX (o SET ... EX)', ['EXPIREAT', 'TTL', 'PERSIST']],
-['¿Qué estructura de Redis mantiene elementos únicos ordenados por puntuación?', 'Sorted Set (ZSET)', ['List', 'Set', 'HyperLogLog']],
+['¿Qué comando asigna una clave con expiración en segundos en una sola operación?', 'SETEX', ['EXPIREAT', 'TTL', 'PERSIST']],
+['¿Qué estructura de Redis mantiene elementos únicos ordenados por puntuación?', 'Sorted Set', ['List', 'Set', 'HyperLogLog']],
 ['¿Qué devuelve el comando TTL cuando una clave existe pero no tiene expiración?', '-1', ['-2', '0', 'null']],
 ]),
 ...bank('Redis', 3, [
 ['¿Qué comando se recomienda en producción en lugar de KEYS * para iterar claves sin bloquear?', 'SCAN', ['GETALL', 'DUMP', 'MONITOR']],
-['¿Qué mecanismo garantiza que una clave se borre solo si pertenece al dueño del lock distribuido?', 'Script Lua atómico (EVAL)', ['GET seguido de DEL', 'MULTI sin WATCH', 'FLUSHDB']],
+['¿Qué mecanismo garantiza borrar una clave solo si pertenece al dueño del lock?', 'Script Lua con EVAL', ['GET seguido de DEL', 'MULTI sin WATCH', 'FLUSHDB']],
 ['¿Qué estructura probabilística estima cardinalidad de millones de elementos únicos usando ~12 KB?', 'HyperLogLog', ['Bitfield', 'Stream', 'Hash']],
 ]),
 ...bank('Firebase', 2, [
@@ -253,23 +253,23 @@ export const QUESTIONS: Question[] = [
 ]),
 ...bank('CI/CD', 2, [
 ['¿Qué objetivo principal tiene Integración Continua (CI)?', 'Validar cada cambio con builds y tests automatizados frecuentes', ['Desplegar manualmente una vez al año', 'Eliminar el control de versiones', 'Sustituir las revisiones de código']],
-['¿Qué diferencia Continuous Delivery de Continuous Deployment?', 'Delivery requiere aprobación manual antes de pasar a producción', ['Deployment no ejecuta tests', 'Delivery solo funciona en local', 'No hay diferencia']],
+['¿Qué diferencia Continuous Delivery de Continuous Deployment?', 'Delivery requiere aprobación manual para producción', ['Deployment no ejecuta tests', 'Delivery solo funciona en local', 'No hay diferencia']],
 ['¿Dónde se almacenan claves y tokens sensibles en un pipeline CI/CD?', 'En variables secretas cifradas del proveedor CI', ['En el repositorio dentro de README.md', 'En los logs de consola', 'En el código fuente']],
 ]),
 ...bank('CI/CD', 3, [
-['¿Qué estrategia despliega la nueva versión junto a la antigua y conmuta el tráfico al instante?', 'Blue-Green Deployment', ['Recreate', 'Big Bang', 'Hotfix directo']],
+['¿Qué estrategia despliega la nueva versión junto a la antigua y conmuta el tráfico?', 'Blue-Green', ['Recreate', 'Big Bang', 'Hotfix']],
 ['¿Qué estrategia libera cambios gradualmente a un pequeño porcentaje de usuarios primero?', 'Canary Release', ['Rolling Back', 'Shadow Copy', 'Trunk Freeze']],
 ['¿Qué práctica asegura que el mismo artefacto probado en staging sea el desplegado en producción?', 'Build once, deploy many (artefactos inmutables)', ['Recompilar desde cero en producción', 'Editar archivos vía SSH', 'Usar ramas separadas por entorno']],
 ]),
 ...bank('Cloud', 2, [
-['¿Qué modelo cloud delega servidores y SO pero mantiene el control de tu aplicación y datos?', 'PaaS (Platform as a Service)', ['IaaS', 'SaaS', 'On-Premise']],
-['¿Qué servicio distribuye contenido estático desde nodos cercanos al usuario final?', 'CDN (Content Delivery Network)', ['VPC', 'NAT Gateway', 'IAM']],
+['¿Qué modelo cloud delega servidores y SO pero mantiene el control de tu app y datos?', 'PaaS', ['IaaS', 'SaaS', 'Bare Metal']],
+['¿Qué servicio distribuye contenido estático desde nodos cercanos al usuario final?', 'CDN', ['VPC', 'NAT', 'IAM']],
 ['¿Qué principio de seguridad otorga solo los permisos mínimos necesarios a cada servicio?', 'Principio de mínimo privilegio (IAM)', ['Acceso público por defecto', 'Seguridad por oscuridad', 'Compartir credenciales root']],
 ]),
 ...bank('Cloud', 3, [
-['¿Qué caracteriza al escalado horizontal frente al vertical en la nube?', 'Añadir más instancias detrás de un balanceador en lugar de ampliar CPU/RAM de una sola', ['Aumentar el disco de una máquina', 'Apagar réplicas en horas pico', 'Migrar a un servidor físico']],
-['¿Qué herramienta permite versionar y replicar infraestructura cloud de forma declarativa?', 'IaC (Terraform / OpenTofu / CloudFormation)', ['FTP', 'SSH manual', 'Consola web sin auditoría']],
-['¿Qué métrica define el tiempo máximo tolerable de interrupción de un servicio tras un desastre?', 'RTO (Recovery Time Objective)', ['RPO', 'SLA', 'TTL']],
+['¿Qué caracteriza al escalado horizontal frente al vertical en la nube?', 'Sumar más instancias detrás de un balanceador', ['Ampliar el disco de una sola máquina', 'Apagar réplicas en horas pico', 'Migrar a un servidor físico dedicado']],
+['¿Qué enfoque permite versionar y replicar infraestructura cloud de forma declarativa?', 'IaC (Terraform)', ['FTP manual', 'SSH ad-hoc', 'Consola web']],
+['¿Qué métrica define el tiempo máximo tolerable de interrupción tras un desastre?', 'RTO', ['RPO', 'SLA', 'TTL']],
 ]),
 ...bank('Kubernetes', 2, [
 ['¿Cuál es la unidad mínima desplegable que agrupa uno o más contenedores compartiendo red?', 'Pod', ['Node', 'Cluster', 'Namespace']],
@@ -278,7 +278,7 @@ export const QUESTIONS: Question[] = [
 ]),
 ...bank('Kubernetes', 3, [
 ['¿Qué sonda indica a Kubernetes que el Pod está listo para recibir tráfico del Service?', 'readinessProbe', ['livenessProbe', 'startupProbe', 'healthCheck']],
-['¿Qué recurso ajusta automáticamente el número de réplicas de un Deployment según CPU o métricas?', 'HorizontalPodAutoscaler (HPA)', ['VerticalPodScaler', 'ReplicaSet', 'StatefulSet']],
+['¿Qué recurso ajusta automáticamente las réplicas de un Deployment según métricas?', 'HorizontalPodAutoscaler', ['VerticalPodScaler', 'ReplicaSet', 'StatefulSet']],
 ['¿Qué recurso gestiona el enrutamiento HTTP/HTTPS externo hacia Services por host o ruta?', 'Ingress', ['NodePort', 'PersistentVolume', 'NetworkPolicy']],
 ]),
 ]

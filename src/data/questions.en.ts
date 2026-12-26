@@ -47,7 +47,7 @@ export const QUESTIONS_EN: Question[] = [
   ...bank('TypeScript', 2, [
     ['Which type requires narrowing or type checks before operating on its value?', 'unknown', ['any', 'never', 'object']],
     ['Which utility type makes all properties of T optional?', 'Partial<T>', ['Required<T>', 'Pick<T>', 'Readonly<T>']],
-    ['Which operators narrow a union type at compile time and runtime?', 'typeof / instanceof', ['as any', 'declare', 'keyof']],
+    ['Which operator narrows a union type at compile time and runtime?', 'typeof', ['as any', 'declare', 'keyof']],
   ]),
   ...bank('TypeScript', 3, [
     ['Which type represents an unreachable branch in an exhaustive switch?', 'never', ['void', 'unknown', 'undefined']],
@@ -112,8 +112,8 @@ export const QUESTIONS_EN: Question[] = [
   ]),
   ...bank('Python', 3, [
     ['What does this print?', '[1, 2]', ['[1]', '[2]', 'Error'], 'def f(x, acc=[]):\n    acc.append(x)\n    return acc\nf(1)\nprint(f(2))'],
-    ['Which statement guarantees resource cleanup even if an exception occurs?', 'with (context manager)', ['lambda', 'pass', 'global']],
-    ['What does the GIL restrict in CPython?', 'Simultaneous execution of Python bytecode across multiple CPU threads', ['Maximum list size', 'Multi-process execution via multiprocessing', 'Async network I/O']],
+    ['Which statement guarantees resource cleanup even if an exception occurs?', 'with', ['lambda', 'pass', 'global']],
+    ['What does the GIL restrict in CPython?', 'Parallel Python bytecode execution on CPU threads', ['Maximum list size', 'Multi-process execution via multiprocessing', 'Async network I/O']],
   ]),
   ...bank('Node.js', 2, [
     ['Which built-in module reads and writes files on the filesystem?', 'fs', ['path', 'url', 'os']],
@@ -132,7 +132,7 @@ export const QUESTIONS_EN: Question[] = [
   ]),
   ...bank('PHP', 3, [
     ['Which declaration enables strict scalar type checking per file?', 'declare(strict_types=1);', ['use strict;', 'ini_set("strict", 1);', 'type_strict(true);']],
-    ['Which interface lets an object be traversed in a custom foreach loop?', 'Iterator / IteratorAggregate', ['Serializable', 'Countable', 'ArrayAccess']],
+    ['Which interface lets an object be traversed in a custom foreach loop?', 'Iterator', ['Serializable', 'Countable', 'ArrayAccess']],
     ['Which operator returns a fallback value only when the left operand is null or unset?', '??', ['?:', '&&', '===']],
   ]),
   ...bank('C#', 2, [
@@ -147,7 +147,7 @@ export const QUESTIONS_EN: Question[] = [
   ]),
   ...bank('Go', 2, [
     ['Which keyword launches a concurrent goroutine?', 'go', ['async', 'spawn', 'thread']],
-    ['Which primitive safely communicates and synchronizes values between goroutines?', 'channel (chan)', ['slice', 'map', 'struct']],
+    ['Which primitive safely communicates and synchronizes values between goroutines?', 'chan', ['slice', 'map', 'struct']],
     ['Which keyword schedules a function call to run when the surrounding function returns?', 'defer', ['finally', 'atexit', 'recover']],
   ]),
   ...bank('Go', 3, [
@@ -158,7 +158,7 @@ export const QUESTIONS_EN: Question[] = [
   ...bank('Spring Boot', 2, [
     ['Which annotation combines @Configuration, @EnableAutoConfiguration, and @ComponentScan?', '@SpringBootApplication', ['@RestController', '@Service', '@Bean']],
     ['Which annotation exposes a class as a REST controller serializing responses to JSON?', '@RestController', ['@Controller', '@Repository', '@Component']],
-    ['Which file typically holds default application configuration properties?', 'application.properties / application.yml', ['pom.xml', 'beans.xml', 'spring.lock']],
+    ['Which file typically holds default application configuration properties?', 'application.yml', ['pom.xml', 'beans.xml', 'spring.lock']],
   ]),
   ...bank('Spring Boot', 3, [
     ['What is the recommended way to inject mandatory dependencies in Spring?', 'Constructor injection', ['@Autowired on private fields', 'Static fields', 'Calling new inside services']],
@@ -207,13 +207,13 @@ export const QUESTIONS_EN: Question[] = [
     ['What defines a Covered Query in MongoDB?', 'All queried and projected fields are satisfied directly from the index', ['The collection has no indexes', 'It uses multi-document transactions', 'It always reads from secondaries']],
   ]),
   ...bank('Redis', 2, [
-    ['Which command sets a key with a TTL expiration in seconds atomically?', 'SETEX (or SET ... EX)', ['EXPIREAT', 'TTL', 'PERSIST']],
-    ['Which Redis data structure keeps unique members ordered by a score?', 'Sorted Set (ZSET)', ['List', 'Set', 'HyperLogLog']],
+    ['Which command sets a key with a TTL expiration in seconds atomically?', 'SETEX', ['EXPIREAT', 'TTL', 'PERSIST']],
+    ['Which Redis data structure keeps unique members ordered by a score?', 'Sorted Set', ['List', 'Set', 'HyperLogLog']],
     ['What does TTL return when a key exists without an expiration?', '-1', ['-2', '0', 'null']],
   ]),
   ...bank('Redis', 3, [
     ['Which command is recommended in production instead of KEYS * to iterate keys without blocking?', 'SCAN', ['GETALL', 'DUMP', 'MONITOR']],
-    ['What ensures a distributed lock key is deleted only if owned by the caller?', 'An atomic Lua script (EVAL)', ['GET followed by DEL', 'MULTI without WATCH', 'FLUSHDB']],
+    ['What ensures a distributed lock key is deleted only if owned by the caller?', 'Atomic Lua EVAL', ['GET then DEL', 'MULTI no WATCH', 'FLUSHDB']],
     ['Which probabilistic structure estimates cardinality of millions of items using ~12 KB?', 'HyperLogLog', ['Bitfield', 'Stream', 'Hash']],
   ]),
   ...bank('Firebase', 2, [
@@ -254,28 +254,28 @@ export const QUESTIONS_EN: Question[] = [
   ]),
   ...bank('Docker', 3, [
     ['Which technique shrinks final image size by copying only compiled artifacts?', 'Multi-stage builds', ['Docker-in-Docker', 'Privileged mode', 'Bind mounts']],
-    ['Why should package.json be copied before the rest of the source code in a Dockerfile?', 'To leverage Docker layer caching for dependency installation', ['To shrink node_modules', 'Because COPY fails on folders', 'To run as root']],
+    ['Why should package.json be copied before the rest of the source code in a Dockerfile?', 'To cache dependency installation layers', ['To shrink node_modules', 'Because COPY fails on folders', 'To run as root']],
     ['Which instruction defines the main executable when passing CLI arguments to a container?', 'ENTRYPOINT', ['ARG', 'EXPOSE', 'WORKDIR']],
   ]),
   ...bank('CI/CD', 2, [
-    ['What is the primary goal of Continuous Integration (CI)?', 'Validate every change with frequent automated builds and tests', ['Deploy manually once a year', 'Remove version control', 'Replace code reviews']],
-    ['How does Continuous Delivery differ from Continuous Deployment?', 'Delivery requires manual approval before releasing to production', ['Deployment skips tests', 'Delivery only runs locally', 'There is no difference']],
+    ['What is the primary goal of Continuous Integration (CI)?', 'Validate changes with frequent builds and tests', ['Deploy manually once a year', 'Remove version control', 'Replace code reviews']],
+    ['How does Continuous Delivery differ from Continuous Deployment?', 'Delivery requires manual approval for production', ['Deployment skips tests', 'Delivery only runs locally', 'There is no difference']],
     ['Where should API keys and sensitive tokens be stored in a CI/CD pipeline?', 'In encrypted secret variables of the CI provider', ['Inside README.md in the repo', 'Printed in console logs', 'Hardcoded in source files']],
   ]),
   ...bank('CI/CD', 3, [
-    ['Which deployment strategy runs the new version alongside the old and switches traffic instantly?', 'Blue-Green Deployment', ['Recreate', 'Big Bang', 'Direct hotfix']],
+    ['Which deployment strategy runs the new version alongside the old and switches traffic?', 'Blue-Green', ['Recreate', 'Big Bang', 'Hotfix']],
     ['Which strategy gradually rolls out changes to a small percentage of users first?', 'Canary Release', ['Rolling Back', 'Shadow Copy', 'Trunk Freeze']],
     ['Which practice ensures the exact artifact tested in staging is deployed to production?', 'Build once, deploy many (immutable artifacts)', ['Rebuilding from scratch in production', 'Editing files over SSH', 'Maintaining separate branches per environment']],
   ]),
   ...bank('Cloud', 2, [
-    ['Which cloud model manages servers and OS while you control your app and data?', 'PaaS (Platform as a Service)', ['IaaS', 'SaaS', 'On-Premise']],
-    ['Which service caches static assets at edge locations close to end users?', 'CDN (Content Delivery Network)', ['VPC', 'NAT Gateway', 'IAM']],
+    ['Which cloud model manages servers and OS while you control your app and data?', 'PaaS', ['IaaS', 'SaaS', 'Bare Metal']],
+    ['Which service caches static assets at edge locations close to end users?', 'CDN', ['VPC', 'NAT', 'IAM']],
     ['Which security principle grants each service only the minimum permissions needed?', 'Principle of least privilege (IAM)', ['Public access by default', 'Security through obscurity', 'Sharing root credentials']],
   ]),
   ...bank('Cloud', 3, [
-    ['What distinguishes horizontal scaling from vertical scaling in the cloud?', 'Adding more instances behind a load balancer instead of upgrading one machine', ['Increasing disk size on a single VM', 'Shutting down replicas during peak load', 'Migrating to bare metal']],
-    ['Which practice versions and provisions cloud infrastructure declaratively?', 'IaC (Terraform / OpenTofu / CloudFormation)', ['FTP', 'Manual SSH scripts', 'Unaudited web console clicks']],
-    ['Which metric defines the maximum tolerable downtime of a service after a disaster?', 'RTO (Recovery Time Objective)', ['RPO', 'SLA', 'TTL']],
+    ['What distinguishes horizontal scaling from vertical scaling in the cloud?', 'Adding instances behind a load balancer', ['Increasing disk size on a single VM', 'Shutting down replicas during peak load', 'Migrating to a dedicated bare-metal host']],
+    ['Which approach versions and provisions cloud infrastructure declaratively?', 'IaC (Terraform)', ['Manual FTP', 'Ad-hoc SSH', 'Web console']],
+    ['Which metric defines the maximum tolerable downtime of a service after a disaster?', 'RTO', ['RPO', 'SLA', 'TTL']],
   ]),
   ...bank('Kubernetes', 2, [
     ['What is the smallest deployable unit that groups one or more containers sharing network?', 'Pod', ['Node', 'Cluster', 'Namespace']],
@@ -284,7 +284,7 @@ export const QUESTIONS_EN: Question[] = [
   ]),
   ...bank('Kubernetes', 3, [
     ['Which probe tells Kubernetes that a Pod is ready to accept traffic from a Service?', 'readinessProbe', ['livenessProbe', 'startupProbe', 'healthCheck']],
-    ['Which resource automatically scales Deployment replicas based on CPU or custom metrics?', 'HorizontalPodAutoscaler (HPA)', ['VerticalPodScaler', 'ReplicaSet', 'StatefulSet']],
+    ['Which resource automatically scales Deployment replicas based on metrics?', 'HorizontalPodAutoscaler', ['VerticalPodScaler', 'ReplicaSet', 'StatefulSet']],
     ['Which resource manages external HTTP/HTTPS routing to Services by host or path?', 'Ingress', ['NodePort', 'PersistentVolume', 'NetworkPolicy']],
   ]),
 ]
