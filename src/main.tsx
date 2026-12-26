@@ -60,7 +60,7 @@ function App() {
     }
   }, [r.hero.name, visit])
 
-  const url = () => buildShareUrl(levels)
+  const url = () => buildShareUrl(levels, lang)
 
   const createMine = () => {
     trackEvent('create_mine', { fromHero: r.hero.name })

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { ImageResponse } from '@vercel/og'
 import { BRANCHES } from '../src/data/skills'
 import { calculate } from '../src/logic/classCalculator'
+import { tBranchStat, tClassMotto, tClassName, type Lang } from '../src/logic/i18n'
 import { decode, empty } from '../src/logic/shareUrl'
 import type { Branch } from '../src/types/rpg.types'
 
@@ -27,6 +28,13 @@ function loadHeroSpriteDataUri(heroName: string): string | null {
   }
 }
 
+function resolveLang(url: URL, request: Request): Lang {
+  const param = url.searchParams.get('lang')?.toLowerCase()
+  if (param === 'en' || param === 'es') return param
+  const accept = request.headers.get('accept-language')?.toLowerCase() ?? ''
+  return accept.startsWith('en') ? 'en' : 'es'
+}
+
 type VNode = { type: string; props: Record<string, unknown> }
 const h = (type: string, props: Record<string, unknown>, ...children: unknown[]): VNode => ({
   type,
@@ -39,10 +47,17 @@ const h = (type: string, props: Record<string, unknown>, ...children: unknown[])
 export default {
   async fetch(request: Request) {
     try {
-      const code = new URL(request.url).searchParams.get('h') ?? ''
+      const url = new URL(request.url)
+      const code = url.searchParams.get('h') ?? ''
+      const lang = resolveLang(url, request)
       const levels = decode(code) ?? empty()
       const { points, hero, level, stars } = calculate(levels)
       const spriteUri = loadHeroSpriteDataUri(hero.name)
+
+      const displayName = tClassName(hero.name, lang)
+      const displayMotto = tClassMotto(hero.name, lang)
+      const levelText = lang === 'en' ? `Level ${level}  |  ${'*'.repeat(stars)}` : `Nivel ${level}  |  ${'*'.repeat(stars)}`
+      const ctaText = lang === 'en' ? 'Discover your class' : 'Descubre tu clase'
 
       const statRows = (['front', 'back', 'data', 'ops'] as Branch[]).map((b) => {
         const pct = Math.min(100, Math.round((points[b] / MAX_POINTS[b]) * 100))
@@ -65,7 +80,7 @@ export default {
                 fontSize: '22px',
               },
             },
-            BRANCHES[b].stat,
+            tBranchStat(b, lang),
           ),
           h(
             'div',
@@ -123,7 +138,7 @@ export default {
                 lineHeight: 1,
               },
             },
-            '★',
+            '*',
           )
 
       const root = h(
@@ -184,7 +199,7 @@ export default {
                   marginBottom: '14px',
                 },
               },
-              hero.name,
+              displayName,
             ),
             h(
               'div',
@@ -195,7 +210,7 @@ export default {
                   marginBottom: '16px',
                 },
               },
-              `Nivel ${level}  ·  ${'★'.repeat(stars)}`,
+              levelText,
             ),
             h(
               'div',
@@ -206,7 +221,7 @@ export default {
                   marginBottom: '34px',
                 },
               },
-              hero.motto,
+              displayMotto,
             ),
             h(
               'div',
@@ -264,7 +279,7 @@ export default {
                     fontSize: '18px',
                   },
                 },
-                'Descubre tu clase',
+                ctaText,
               ),
             ),
           ),
