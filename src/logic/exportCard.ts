@@ -35,6 +35,14 @@ export function getDominantBranch(points: Record<Branch, number>, req: Branch[])
   return [...candidates].sort((a, b) => points[b] - points[a])[0] ?? 'front'
 }
 
+export function formatSpellCode(tokens: readonly string[]): string {
+  return tokens
+    .join(" ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")")
+    .replace(/\s+\./g, ".")
+}
+
 export function getCardCollectorNumber(heroName: string): string {
   const idx = CLASSES.findIndex((c) => c.name === heroName)
   const num = idx >= 0 ? idx + 1 : 1
@@ -353,8 +361,11 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
   x.textAlign = 'left'
   x.textBaseline = 'middle'
   x.font = '700 22px "Silkscreen", monospace'
-  x.fillStyle = '#04141a'
   const starsStr = '★'.repeat(r.stars)
+  x.lineWidth = 4
+  x.strokeStyle = '#04141a'
+  x.strokeText(starsStr, 88, dexY + 27)
+  x.fillStyle = '#fff3b0'
   x.fillText(starsStr, 88, dexY + 27)
   const starsW = x.measureText(starsStr).width
 
@@ -365,7 +376,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
   // 5. Bloque de Ataque / Conjuro Principal estilo TCG
   const spell = getClassSpell(r.hero.name)
   const spellName = (lang === 'en' ? spell.nameEn : spell.nameEs).toUpperCase()
-  const spellCode = spell.tokens.join(' ')
+  const spellCode = formatSpellCode(spell.tokens)
   const spellY = dexY + 72
 
   x.fillStyle = 'rgba(4, 20, 26, 0.72)'
@@ -398,9 +409,9 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
   x.fillText(`${spellPower}`, 986, spellY + 68)
 
   // 6. Panel de las 4 estadísticas con iconos de energía (2x2)
-  const statsY = spellY + 132
+  const statsY = spellY + 130
   x.fillStyle = 'rgba(4, 20, 26, 0.76)'
-  roundRect(x, 68, statsY, 944, 278, 16)
+  roundRect(x, 68, statsY, 944, 306, 16)
   x.fill()
   x.strokeStyle = '#5fe0c044'
   x.lineWidth = 3
@@ -411,7 +422,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, url: string) {
     const col = idx % 2
     const row = Math.floor(idx / 2)
     const bx = 98 + col * 456
-    const by = statsY + 46 + row * 124
+    const by = statsY + 52 + row * 136
     const bw = 424
     const cur = r.points[b]
     const max = maxPoints(b)

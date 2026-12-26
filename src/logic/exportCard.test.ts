@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { getCardCollectorNumber, getDominantBranch, getTcgTheme } from './exportCard'
+import { formatSpellCode, getCardCollectorNumber, getDominantBranch, getTcgTheme } from './exportCard'
 
 describe('exportCard TCG helpers', () => {
   it('escala la intensidad holográfica y paleta metálica según rareza', () => {
     const common = getTcgTheme(0)
     const epic = getTcgTheme(2)
     const legend = getTcgTheme(4)
+
     expect(common.holoAlpha).toBeLessThan(epic.holoAlpha)
     expect(epic.holoAlpha).toBeLessThan(legend.holoAlpha)
     expect(epic.inner).toBe('#ffd23f')
@@ -17,5 +18,11 @@ describe('exportCard TCG helpers', () => {
     expect(getCardCollectorNumber('Aprendiz')).toBe('01/12')
     expect(getCardCollectorNumber('Paladín')).toBe('06/12')
     expect(getCardCollectorNumber('Leyenda')).toBe('12/12')
+  })
+
+  it('formatea los tokens del conjuro sin espacios sobrantes junto a paréntesis o puntos', () => {
+    expect(formatSpellCode(['await', 'sync(', 'api, ui)'])).toBe('await sync(api, ui)')
+    expect(formatSpellCode(['render(', '<Arcane />', ')'])).toBe('render(<Arcane />)')
+    expect(formatSpellCode(['chart(', 'stream', ').glow()'])).toBe('chart(stream).glow()')
   })
 })
