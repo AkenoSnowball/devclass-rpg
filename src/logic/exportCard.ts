@@ -41,9 +41,15 @@ export function getCardCollectorNumber(heroName: string): string {
   return `${String(num).padStart(2, '0')}/${String(CLASSES.length).padStart(2, '0')}`
 }
 
+const slugifyHero = (heroName: string) =>
+  heroName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
+
 export function getActionSpritePath(heroName: string): string {
-  const slug = heroName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
-  return `/assets/characters-action/${slug}.png`
+  return `/assets/characters-action/${slugifyHero(heroName)}.png`
+}
+
+export function getManifestationPath(heroName: string): string {
+  return `/assets/manifestations/${slugifyHero(heroName)}.png`
 }
 
 export function formatSpellCode(tokens: readonly string[]): string {
@@ -177,23 +183,26 @@ function drawBehindStarbursts(
   heroColor: string,
   theme: TcgFrameTheme,
   tier: number,
+  compact = false,
 ) {
   ctx.save()
 
-  const darkBackdrop = ctx.createRadialGradient(cx, cy - 10, 40, cx, cy - 10, 325)
-  darkBackdrop.addColorStop(0, 'rgba(3, 11, 18, 0.88)')
-  darkBackdrop.addColorStop(0.58, 'rgba(4, 15, 24, 0.62)')
+  const radius = compact ? 235 : 325
+  const darkBackdrop = ctx.createRadialGradient(cx, cy - 6, 30, cx, cy - 6, radius)
+  darkBackdrop.addColorStop(0, compact ? 'rgba(3, 11, 18, 0.72)' : 'rgba(3, 11, 18, 0.88)')
+  darkBackdrop.addColorStop(0.58, compact ? 'rgba(4, 15, 24, 0.35)' : 'rgba(4, 15, 24, 0.62)')
   darkBackdrop.addColorStop(1, 'transparent')
   ctx.fillStyle = darkBackdrop
-  ctx.fillRect(cx - 340, cy - 335, 680, 650)
+  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
 
-  const aura = ctx.createRadialGradient(cx, cy, 18, cx, cy, 195)
+  const aura = ctx.createRadialGradient(cx, cy, 18, cx, cy, compact ? 165 : 195)
   aura.addColorStop(0, `${heroColor}66`)
   aura.addColorStop(0.55, `${heroColor}26`)
   aura.addColorStop(1, 'transparent')
   ctx.fillStyle = aura
-  ctx.fillRect(cx - 220, cy - 220, 440, 440)
+  ctx.fillRect(cx - 210, cy - 210, 420, 420)
 
+  const scale = compact ? 0.78 : 1
   const sparks = [
     { dx: -216, dy: -148, sz: 10, col: theme.highlight },
     { dx: 220, dy: -140, sz: 10, col: '#5fe0c0' },
@@ -207,8 +216,8 @@ function drawBehindStarbursts(
   const visibleCount = Math.min(sparks.length, 4 + tier)
   for (let i = 0; i < visibleCount; i++) {
     const { dx, dy, sz, col } = sparks[i]
-    const sx = Math.round(cx + dx)
-    const sy = Math.round(cy + dy)
+    const sx = Math.round(cx + dx * scale)
+    const sy = Math.round(cy + dy * scale)
     ctx.fillStyle = '#04141a'
     ctx.fillRect(sx - sz - 2, sy - 4, (sz + 2) * 2 + 4, 8)
     ctx.fillRect(sx - 4, sy - sz - 2, 8, (sz + 2) * 2 + 4)
@@ -245,7 +254,7 @@ function drawHeroWithRimLight(
     { dx: -6, dy: 0 }, { dx: 6, dy: 0 }, { dx: 0, dy: -6 }, { dx: 0, dy: 6 },
     { dx: -4, dy: -4 }, { dx: 4, dy: -4 }, { dx: -4, dy: 4 }, { dx: 4, dy: 4 },
   ]
-  ctx.globalAlpha = 0.85
+  ctx.globalAlpha = 0.88
   for (const { dx, dy } of offsets) {
     ctx.drawImage(off, x + dx, y + dy, size, size)
   }
@@ -284,19 +293,22 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
     }
   }
 
-  const [scene, idleSprite, actionSprite, emblem, orbFront, orbBack, orbData, orbOps, stampImg] = await Promise.all([
-    loadSelector('.card [data-scene]', 900, 560),
-    loadSelector('.card [data-sprite]', 520, 520),
-    loadOptionalImage(getActionSpritePath(r.hero.name)),
-    loadOptionalImage('/assets/brand/emblema.png'),
-    loadOptionalImage('/assets/tcg/energy-front.png'),
-    loadOptionalImage('/assets/tcg/energy-back.png'),
-    loadOptionalImage('/assets/tcg/energy-data.png'),
-    loadOptionalImage('/assets/tcg/energy-ops.png'),
-    loadOptionalImage('/assets/tcg/set-stamp.png'),
-  ])
+  const [scene, idleSprite, actionSprite, manifestation, emblem, orbFront, orbBack, orbData, orbOps, stampImg] =
+    await Promise.all([
+      loadSelector('.card [data-scene]', 900, 560),
+      loadSelector('.card [data-sprite]', 520, 520),
+      loadOptionalImage(getActionSpritePath(r.hero.name)),
+      loadOptionalImage(getManifestationPath(r.hero.name)),
+      loadOptionalImage('/assets/brand/emblema.png'),
+      loadOptionalImage('/assets/tcg/energy-front.png'),
+      loadOptionalImage('/assets/tcg/energy-back.png'),
+      loadOptionalImage('/assets/tcg/energy-data.png'),
+      loadOptionalImage('/assets/tcg/energy-ops.png'),
+      loadOptionalImage('/assets/tcg/set-stamp.png'),
+    ])
 
   const heroSprite = actionSprite ?? idleSprite
+  const isAwakening = Boolean(manifestation)
   const orbSprites: Record<Branch, HTMLImageElement | null> = {
     front: orbFront,
     back: orbBack,
@@ -339,39 +351,64 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   roundRect(x, 14, 14, 1052, 1322, 26)
   x.stroke()
 
-  // 2. Lienzo interior Full Art (escenario extendido de arriba a abajo)
+  // 2. Lienzo interior Full Art / Awakening
   x.save()
   roundRect(x, 34, 34, 1012, 1282, 18)
   x.clip()
 
-  x.drawImage(scene, 34, 96, 1012, 760)
+  x.fillStyle = '#04141a'
+  x.fillRect(34, 34, 1012, 1282)
 
-  x.save()
-  x.translate(34, 1316)
-  x.scale(1, -1)
-  x.drawImage(scene, 0, 0, 1012, 464)
-  x.restore()
+  if (manifestation) {
+    x.imageSmoothingEnabled = false
+    x.drawImage(manifestation, 60, 35, 960, 1280)
 
-  const topScrim = x.createLinearGradient(0, 34, 0, 215)
-  topScrim.addColorStop(0, 'rgba(4, 16, 24, 0.94)')
-  topScrim.addColorStop(0.7, 'rgba(4, 16, 24, 0.72)')
+    const leftFade = x.createLinearGradient(34, 0, 88, 0)
+    leftFade.addColorStop(0, '#04141a')
+    leftFade.addColorStop(1, 'transparent')
+    x.fillStyle = leftFade
+    x.fillRect(34, 34, 54, 1282)
+
+    const rightFade = x.createLinearGradient(992, 0, 1046, 0)
+    rightFade.addColorStop(0, 'transparent')
+    rightFade.addColorStop(1, '#04141a')
+    x.fillStyle = rightFade
+    x.fillRect(992, 34, 54, 1282)
+  } else {
+    x.drawImage(scene, 34, 96, 1012, 760)
+    x.save()
+    x.translate(34, 1316)
+    x.scale(1, -1)
+    x.drawImage(scene, 0, 0, 1012, 464)
+    x.restore()
+  }
+
+  const topScrim = x.createLinearGradient(0, 34, 0, isAwakening ? 190 : 215)
+  topScrim.addColorStop(0, isAwakening ? 'rgba(4, 16, 24, 0.88)' : 'rgba(4, 16, 24, 0.94)')
+  topScrim.addColorStop(0.7, isAwakening ? 'rgba(4, 16, 24, 0.52)' : 'rgba(4, 16, 24, 0.72)')
   topScrim.addColorStop(1, 'transparent')
   x.fillStyle = topScrim
   x.fillRect(34, 34, 1012, 185)
 
-  const bottomScrim = x.createLinearGradient(0, 640, 0, 1316)
+  const bottomScrim = x.createLinearGradient(0, 660, 0, 1316)
   bottomScrim.addColorStop(0, 'transparent')
-  bottomScrim.addColorStop(0.24, 'rgba(4, 17, 25, 0.80)')
-  bottomScrim.addColorStop(0.54, 'rgba(4, 16, 24, 0.93)')
-  bottomScrim.addColorStop(1, 'rgba(3, 12, 18, 0.98)')
+  bottomScrim.addColorStop(0.22, 'rgba(4, 17, 25, 0.84)')
+  bottomScrim.addColorStop(0.5, 'rgba(4, 16, 24, 0.95)')
+  bottomScrim.addColorStop(1, 'rgba(3, 12, 18, 0.99)')
   x.fillStyle = bottomScrim
-  x.fillRect(34, 640, 1012, 676)
+  x.fillRect(34, 660, 1012, 656)
 
-  const heroCenterY = actionSprite ? 448 : 436
-  drawBehindStarbursts(x, 540, heroCenterY, r.hero.color, theme, tier)
-
-  const spriteSize = 464
-  drawHeroWithRimLight(x, heroSprite, Math.round(540 - spriteSize / 2), Math.round(heroCenterY - spriteSize / 2), spriteSize, theme.highlight)
+  const heroCenterY = isAwakening ? 542 : actionSprite ? 448 : 436
+  const spriteSize = isAwakening ? 352 : 464
+  drawBehindStarbursts(x, 540, heroCenterY, r.hero.color, theme, tier, isAwakening)
+  drawHeroWithRimLight(
+    x,
+    heroSprite,
+    Math.round(540 - spriteSize / 2),
+    Math.round(heroCenterY - spriteSize / 2),
+    spriteSize,
+    theme.highlight,
+  )
 
   const starsStr = '★'.repeat(r.stars)
   x.font = '700 34px "Silkscreen", monospace'
@@ -407,33 +444,33 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   drawPixelCornerOrnament(x, 1046, 1316, theme.inner, theme.highlight)
   drawOuterFrameSparks(x, tier, theme)
 
-  // 3. Cabecera flotante: Clase + Lema a la izquierda | Rareza + Nivel + Orbe (48x48 = 3x entero) a la derecha
+  // 3. Cabecera flotante: Clase + Lema a la izquierda | Rareza (+ AWAKENING) + Nivel + Orbe a la derecha
   const heroTitle = tClassName(r.hero.name, lang).toUpperCase()
   x.textAlign = 'left'
   x.textBaseline = 'alphabetic'
   x.font = '700 48px "Silkscreen", monospace'
   x.fillStyle = '#04141a'
-  x.fillText(heroTitle, 72, 118, 560)
+  x.fillText(heroTitle, 72, 118, 540)
   x.fillStyle = r.hero.color
-  x.fillText(heroTitle, 68, 114, 560)
+  x.fillText(heroTitle, 68, 114, 540)
 
   x.font = '600 19px "JetBrains Mono", monospace'
   x.fillStyle = '#eafff8'
-  x.fillText(tClassMotto(r.hero.name, lang), 68, 150, 590)
+  x.fillText(tClassMotto(r.hero.name, lang), 68, 150, 580)
 
-  const rarityText = tRarity(tier, lang).toUpperCase()
-  x.font = '700 16px "Silkscreen", monospace'
-  const badgeW = Math.max(138, x.measureText(rarityText).width + 28)
+  const rarityLabel = isAwakening ? `${tRarity(tier, lang).toUpperCase()} · AWAKENING` : tRarity(tier, lang).toUpperCase()
+  x.font = '700 15px "Silkscreen", monospace'
+  const badgeW = Math.max(138, x.measureText(rarityLabel).width + 26)
   x.fillStyle = 'rgba(4, 20, 26, 0.92)'
   roundRect(x, 1012 - badgeW, 64, badgeW, 32, 8)
   x.fill()
-  x.strokeStyle = theme.inner
+  x.strokeStyle = isAwakening ? '#ffd23f' : theme.inner
   x.lineWidth = 3
   x.stroke()
   x.textAlign = 'center'
   x.textBaseline = 'middle'
-  x.fillStyle = theme.highlight
-  x.fillText(rarityText, 1012 - badgeW / 2, 81)
+  x.fillStyle = isAwakening ? '#ffd23f' : theme.highlight
+  x.fillText(rarityLabel, 1012 - badgeW / 2, 81)
 
   drawEnergyOrb(x, dominant, 988, 134, 24, orbSprites[dominant])
   x.textAlign = 'right'
@@ -449,7 +486,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fillStyle = '#ffd23f'
   x.fillText(t.lvlShort.toUpperCase(), 950 - lvlNumW - 8, 146)
 
-  // 4. Habilidad Firma translúcida flotando sobre el escenario (orbes 32x32 = 2x entero)
+  // 4. Habilidad Firma translúcida
   const spell = getClassSpell(r.hero.name)
   const spellName = (lang === 'en' ? spell.nameEn : spell.nameEs).toUpperCase()
   const spellCode = formatSpellCode(spell.tokens)
@@ -488,14 +525,14 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
 
   const spellPower = 20 + r.level * 5
   x.textAlign = 'right'
-  x.font = '700 13px "Silkscreen", monospace'
+  x.font = '700 13px "JetBrains Mono", monospace'
   x.fillStyle = '#9fe3d2'
   x.fillText('PWR', 984, sigY + 35)
   x.font = '700 36px "Silkscreen", monospace'
   x.fillStyle = '#eafff8'
   x.fillText(`${spellPower}`, 984, sigY + 80)
 
-  // 5. Atributos compactos y equilibrados (orbes 32x32 = 2x entero)
+  // 5. Atributos compactos
   const statsY = sigY + 130
   x.fillStyle = 'rgba(4, 18, 26, 0.84)'
   roundRect(x, 68, statsY, 944, 196, 16)
@@ -545,7 +582,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
     }
   })
 
-  // 6. Pie limpio de marca (Emblema + DEVCLASS RPG + índice 06/12 + Sello S1 a 48x48 = 2x entero nítido)
+  // 6. Pie limpio de marca
   const footerY = 1246
   x.imageSmoothingEnabled = false
   if (emblem) {
@@ -564,7 +601,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fillText(collectorNum, 952, footerY - 6)
   drawSetStamp(x, 964, footerY - 30, 48, stampImg)
 
-  const slug = r.hero.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
+  const slug = slugifyHero(r.hero.name)
   const blob: Blob = await new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error('canvas'))), 'image/png'))
   return new File([blob], ['devclass-', slug, '.png'].join(''), { type: 'image/png' })
 }
