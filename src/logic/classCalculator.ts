@@ -1,6 +1,6 @@
+import { calculate, LEGEND_TOTAL, UNLOCK } from '../../api/_lib/heroEval.js'
 import { SKILLS } from '../data/skills'
 import type { Branch, Levels } from '../types/rpg.types'
-import { calculate, LEGEND_TOTAL, UNLOCK } from './heroEval'
 
 export { calculate, LEGEND_TOTAL, UNLOCK }
 

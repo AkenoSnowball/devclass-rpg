@@ -1,27 +1,11 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import ogHandler from './og'
 
 describe('/api/og', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('genera un PNG real (1200x630) con cabecera image/png para un código de héroe', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (input: RequestInfo | URL) => {
-        const u = new URL(String(input))
-        const filePath = join(process.cwd(), 'public', u.pathname)
-        const buf = readFileSync(filePath)
-        return new Response(buf, { status: 200, headers: { 'Content-Type': 'image/png' } })
-      }),
-    )
-
     const u = new URL('/api/og', 'http://localhost')
     u.searchParams.set('h', 'h-330000000000000000000000000')
-    const res = await ogHandler(new Request(u.toString()))
+    const res = await ogHandler.fetch(new Request(u.toString()))
 
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toContain('image/png')
