@@ -121,7 +121,7 @@ function App() {
           setStreak(outcome.next)
           saveStreak(outcome.next)
           if (outcome.milestone === 'title') {
-            setMsg(`¡Título desbloqueado: Campeón ${next.player.name} (racha 3)!`)
+            setMsg(t.titleUnlockedMsg(tClassName(next.player.name, lang)))
           } else if (outcome.milestone === 'ending') {
             setEndingBanner({ hero: next.player.name })
           }
@@ -136,7 +136,7 @@ function App() {
       const file = await cardBlob(r, url())
       if (share && navigator.canShare?.({ files: [file] })) {
         trackEvent('share_image', { hero: r.hero.name })
-        await navigator.share({ files: [file], text: `Soy ${r.hero.name} en DevClass RPG`, url: url() })
+        await navigator.share({ files: [file], text: t.shareText(tClassName(r.hero.name, lang)), url: url() })
       } else {
         trackEvent('download_image', { hero: r.hero.name })
         download(file)
