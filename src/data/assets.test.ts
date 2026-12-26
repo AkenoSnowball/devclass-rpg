@@ -7,6 +7,7 @@ const slugify = (s: string) =>
 
 const tcgAssets = import.meta.glob('/public/assets/tcg/*.png')
 const actionAssets = import.meta.glob('/public/assets/characters-action/*.png')
+const manifestationAssets = import.meta.glob('/public/assets/manifestations/*.png')
 
 describe('convención de nombres de assets', () => {
   it('genera 12 slugs únicos en minúsculas y sin tildes', () => {
@@ -33,6 +34,13 @@ describe('convención de nombres de assets', () => {
     const slugs = CLASSES.map((c) => slugify(c.name))
     for (const slug of slugs) {
       expect(actionAssets[`/public/assets/characters-action/${slug}.png`]).toBeDefined()
+    }
+  })
+
+  it('incluye las 12 manifestaciones Awakening en public/assets/manifestations/', () => {
+    const slugs = CLASSES.map((c) => slugify(c.name))
+    for (const slug of slugs) {
+      expect(manifestationAssets[`/public/assets/manifestations/${slug}.png`]).toBeDefined()
     }
   })
 })
