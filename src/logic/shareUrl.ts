@@ -14,8 +14,9 @@ function readRawCode(): string {
   return location.hash.slice(1)
 }
 
-export function buildShareUrl(l: Levels): string {
-  return `${location.origin}/share?h=${encode(l)}`
+export function buildShareUrl(l: Levels, lang?: 'es' | 'en'): string {
+  const suffix = lang === 'en' ? '&lang=en' : ''
+  return `${location.origin}/share?h=${encode(l)}${suffix}`
 }
 
 export function load(): Levels {
