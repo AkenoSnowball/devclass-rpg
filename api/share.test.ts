@@ -18,7 +18,7 @@ describe('/share', () => {
     const code = 'h-330000000000000000000000000'
     const u = new URL('/share', 'http://localhost')
     u.searchParams.set('h', code)
-    const res = await shareHandler.fetch(new Request(u.toString()))
+    const res = await shareHandler(new Request(u.toString()))
     const html = await res.text()
 
     expect(res.status).toBe(200)
@@ -36,7 +36,7 @@ describe('/share', () => {
     const u = new URL('/share', 'http://localhost')
     u.searchParams.set('h', code)
     u.searchParams.set('lang', 'en')
-    const res = await shareHandler.fetch(new Request(u.toString()))
+    const res = await shareHandler(new Request(u.toString()))
     const html = await res.text()
 
     expect(res.status).toBe(200)
