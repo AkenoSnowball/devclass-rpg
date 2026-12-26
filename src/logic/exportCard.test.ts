@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { formatSpellCode, getCardCollectorNumber, getDominantBranch, getTcgTheme } from './exportCard'
+import { formatSpellCode, getActionSpritePath, getCardCollectorNumber, getDominantBranch, getTcgTheme } from './exportCard'
 
-describe('exportCard v2 brand helpers', () => {
-  it('escala el resplandor periférico y paleta metálica según rareza', () => {
+describe('exportCard v2.5 Full Art helpers', () => {
+  it('escala el resplandor periférico y paleta iridiscente según rareza', () => {
     const common = getTcgTheme(0)
     const epic = getTcgTheme(2)
     const legend = getTcgTheme(4)
@@ -11,12 +11,14 @@ describe('exportCard v2 brand helpers', () => {
     expect(epic.inner).toBe('#ffd23f')
   })
 
-  it('calcula la rama dominante y el índice de grimorio #XX/12', () => {
+  it('calcula la rama dominante, índice de grimorio #XX/12 y ruta de pose exclusiva', () => {
     expect(getDominantBranch({ front: 8, back: 6, data: 2, ops: 2 }, ['front', 'back'])).toBe('front')
     expect(getDominantBranch({ front: 5, back: 9, data: 1, ops: 0 }, ['front', 'back'])).toBe('back')
     expect(getCardCollectorNumber('Aprendiz')).toBe('01/12')
     expect(getCardCollectorNumber('Paladín')).toBe('06/12')
     expect(getCardCollectorNumber('Leyenda')).toBe('12/12')
+    expect(getActionSpritePath('Paladín')).toBe('/assets/characters-action/paladin.png')
+    expect(getActionSpritePath('Caballero Arcano')).toBe('/assets/characters-action/caballero-arcano.png')
   })
 
   it('formatea los tokens de habilidad firma sin espacios sobrantes', () => {
