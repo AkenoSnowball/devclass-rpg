@@ -6,6 +6,7 @@ const slugify = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
 
 const tcgAssets = import.meta.glob('/public/assets/tcg/*.png')
+const actionAssets = import.meta.glob('/public/assets/characters-action/*.png')
 
 describe('convención de nombres de assets', () => {
   it('genera 12 slugs únicos en minúsculas y sin tildes', () => {
@@ -25,6 +26,13 @@ describe('convención de nombres de assets', () => {
     ]
     for (const path of expected) {
       expect(tcgAssets[path]).toBeDefined()
+    }
+  })
+
+  it('incluye los 12 sprites de acción en public/assets/characters-action/', () => {
+    const slugs = CLASSES.map((c) => slugify(c.name))
+    for (const slug of slugs) {
+      expect(actionAssets[`/public/assets/characters-action/${slug}.png`]).toBeDefined()
     }
   })
 })
