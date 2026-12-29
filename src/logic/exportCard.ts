@@ -188,7 +188,7 @@ function drawCrispManifestation(
 ) {
   ctx.save()
   ctx.imageSmoothingEnabled = false
-  ctx.filter = "blur(2px) brightness(75%)"
+  ctx.filter = "blur(1.2px) saturate(118%) contrast(106%)"
   ctx.drawImage(img, dx - 6, dy - 6, dw + 12, dh + 12)
   ctx.filter = "none"
   ctx.restore()
@@ -670,20 +670,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
 
   const footerY = 1226
 
-  // Capa Holo Sheen diagonal sutil sobre toda la carta
-  x.save()
-  roundRect(x, 34, 34, 1012, 1282, 18)
-  x.clip()
-  x.globalCompositeOperation = 'screen'
-  const holoSheen = x.createLinearGradient(120, 40, 960, 1310)
-  holoSheen.addColorStop(0, 'transparent')
-  holoSheen.addColorStop(0.32, `${r.hero.color}14`)
-  holoSheen.addColorStop(0.48, 'rgba(255, 255, 255, 0.08)')
-  holoSheen.addColorStop(0.54, 'rgba(95, 224, 192, 0.10)')
-  holoSheen.addColorStop(0.72, 'transparent')
-  x.fillStyle = holoSheen
-  x.fillRect(34, 34, 1012, 1282)
-  x.restore()
+
   x.imageSmoothingEnabled = false
   if (emblem) {
     x.drawImage(emblem, 68, footerY - 26, 40, 40)
