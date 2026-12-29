@@ -188,7 +188,9 @@ function drawCrispManifestation(
 ) {
   ctx.save()
   ctx.imageSmoothingEnabled = false
-  ctx.drawImage(img, dx, dy, dw, dh)
+  ctx.filter = "blur(2px) brightness(75%)"
+  ctx.drawImage(img, dx - 6, dy - 6, dw + 12, dh + 12)
+  ctx.filter = "none"
   ctx.restore()
 }
 
@@ -281,6 +283,10 @@ function drawHeroWithRimLight(
     ctx.drawImage(off, x + dx, y + dy, size, size)
   }
   ctx.globalAlpha = 1
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
+  ctx.shadowBlur = 12
+  ctx.shadowOffsetX = 0
+  ctx.shadowOffsetY = 6
   ctx.drawImage(sprite, x, y, size, size)
   ctx.restore()
 }
@@ -392,6 +398,13 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
     rightFade.addColorStop(1, '#04141a')
     x.fillStyle = rightFade
     x.fillRect(992, 34, 54, 1282)
+
+    const starsBlendFade = x.createLinearGradient(0, 440, 0, 745)
+    starsBlendFade.addColorStop(0, 'transparent')
+    starsBlendFade.addColorStop(0.55, 'rgba(4, 20, 26, 0.72)')
+    starsBlendFade.addColorStop(1, '#04141a')
+    x.fillStyle = starsBlendFade
+    x.fillRect(34, 440, 1012, 305)
   } else {
     x.drawImage(scene, 34, 96, 1012, 760)
     x.save()
