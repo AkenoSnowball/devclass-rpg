@@ -451,33 +451,46 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   )
 
   const starsStr = '★'.repeat(r.stars)
-  x.font = '700 34px "Silkscreen", monospace'
+  x.font = '700 44px "Silkscreen", monospace'
   const starsTextW = x.measureText(starsStr).width
-  const pillW = Math.round(starsTextW + 46)
-  const pillH = 44
+  const pillW = Math.round(starsTextW + 64)
+  const pillH = 56
   const pillX = Math.round(540 - pillW / 2)
-  const pillY = 682
+  const pillY = 674
 
-  const pillGlow = x.createRadialGradient(540, pillY + pillH / 2, 16, 540, pillY + pillH / 2, pillW * 0.85)
-  pillGlow.addColorStop(0, 'rgba(4, 16, 24, 0.95)')
+  const pillGlow = x.createRadialGradient(540, pillY + pillH / 2, 18, 540, pillY + pillH / 2, pillW * 0.95)
+  pillGlow.addColorStop(0, 'rgba(4, 16, 24, 0.96)')
+  pillGlow.addColorStop(0.55, 'rgba(255, 210, 63, 0.16)')
   pillGlow.addColorStop(1, 'transparent')
   x.fillStyle = pillGlow
-  x.fillRect(pillX - 48, pillY - 18, pillW + 96, pillH + 36)
+  x.fillRect(pillX - 56, pillY - 22, pillW + 112, pillH + 44)
 
+  x.save()
+  x.shadowColor = 'rgba(255, 210, 63, 0.45)'
+  x.shadowBlur = 16
   x.fillStyle = 'rgba(4, 20, 26, 0.96)'
-  roundRect(x, pillX, pillY, pillW, pillH, 12)
+  roundRect(x, pillX, pillY, pillW, pillH, 14)
   x.fill()
-  x.strokeStyle = theme.inner
+  x.restore()
+
+  x.strokeStyle = '#ffd23f'
   x.lineWidth = 3
+  roundRect(x, pillX, pillY, pillW, pillH, 14)
   x.stroke()
 
+  x.save()
   x.textAlign = 'center'
   x.textBaseline = 'middle'
-  x.lineWidth = 5
+  x.lineWidth = 6
   x.strokeStyle = '#04141a'
   x.strokeText(starsStr, 540, pillY + pillH / 2 + 1)
+  x.shadowColor = 'rgba(255, 210, 63, 0.9)'
+  x.shadowBlur = 14
   x.fillStyle = '#ffd23f'
   x.fillText(starsStr, 540, pillY + pillH / 2 + 1)
+  x.fillStyle = '#fff4b8'
+  x.fillText(starsStr, 540, pillY + pillH / 2 + 1)
+  x.restore()
   x.restore()
 
   x.strokeStyle = '#04141a'
