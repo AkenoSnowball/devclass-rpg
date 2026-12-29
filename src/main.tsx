@@ -178,7 +178,7 @@ function App() {
 
   const shareLinkedIn = () => {
     trackEvent('share_linkedin', { hero: r.hero.name })
-    open(`https://linkedin.com{encodeURIComponent(url())}`, '_blank', 'noopener')
+    window.open(`https://linkedin.com{encodeURIComponent(url())}`, '_blank', 'noopener,noreferrer')
   }
 
   const jumpToCard = () => {
