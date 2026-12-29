@@ -18,8 +18,9 @@ export function CharacterSheet({ r, summons }: { r: ReturnType<typeof calculate>
       e.currentTarget.style.setProperty('--rx', `${(0.5 - y) * 10}deg`)
       e.currentTarget.style.setProperty('--ry', `${(x - 0.5) * 12}deg`)
       e.currentTarget.style.setProperty('--mx', `${x * 100}%`)
+      e.currentTarget.style.setProperty('--my', `${y * 100}%`)
     }} onPointerLeave={(e) => e.currentTarget.removeAttribute('style')}>
-    <div key={summons} className={`card rarity-${tier} ${summons ? 'summon' : ''}`} style={{ '--c': r.hero.color } as React.CSSProperties}>
+    <div key={summons} className={`card rarity-${tier} ${summons ? 'summon' : ''}`} style={{ '--c': r.hero.color, '--class-primary': r.hero.color, '--class-glow': `${r.hero.color}66`, '--rarity-accent': r.hero.color } as React.CSSProperties}>
       <div className="art">
         <Scene color={r.hero.color} branch={r.hero.req[0]} />
         {Array.from({ length: 10 }, (_, i) => <i key={i} className="spark" style={{ left: `${(i * 37) % 95}%`, animationDelay: `${i * 0.45}s` }} />)}

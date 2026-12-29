@@ -102,3 +102,11 @@ h1.pixel{font-size:1.75rem;text-shadow:0 3px 0 #a86b00,0 0 20px #ffd23f99}
 @keyframes intro-card-pop{0%{opacity:0;filter:brightness(2)}100%{opacity:1;filter:brightness(1)}}
 @keyframes intro-center-pop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
 @keyframes intro-exit{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04);pointer-events:none}}
+
+/* Acabado Shiny / Foil Full-Art parametrizado por clase */
+.card{--class-primary:var(--c,#5fe0c0);--class-glow:color-mix(in srgb,var(--class-primary) 42%,transparent);--rarity-accent:var(--class-primary);border-color:var(--class-primary);box-shadow:0 0 28px var(--class-glow),0 0 6px var(--rarity-accent),inset 0 0 18px color-mix(in srgb,var(--class-primary) 18%,transparent)}
+.card::before{content:"";position:absolute;inset:-2px;border-radius:16px;padding:2px;background:linear-gradient(130deg,var(--class-primary),#5fe0c0 35%,#fff1a8 52%,var(--class-primary) 75%,#7d8bff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.75}
+.card::after{background:linear-gradient(115deg,transparent 24%,color-mix(in srgb,var(--class-primary) 26%,transparent) 42%,rgba(255,255,255,.16) 50%,rgba(95,224,192,.2) 58%,transparent 76%) var(--mx,50%) var(--my,50%)/240% 240%;mix-blend-mode:screen;opacity:.85;transition:opacity .2s ease}
+.card .rarity-badge{border-color:var(--rarity-accent);color:var(--rarity-accent);box-shadow:0 0 10px var(--class-glow)}
+.card .float img,.card .float svg{filter:drop-shadow(0 0 12px var(--class-glow)) drop-shadow(0 6px 10px rgba(0,0,0,.85))}
+.card .stars{font-size:2.4rem;text-shadow:0 0 12px rgba(255,210,63,.85),0 2px 0 #04141a}
