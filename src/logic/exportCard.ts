@@ -236,6 +236,14 @@ function drawBehindStarbursts(
     const { dx, dy, sz, col } = sparks[i]
     const sx = Math.round(cx + dx * scale)
     const sy = Math.round(cy + dy * scale)
+    ctx.save()
+    const sparkHalo = ctx.createRadialGradient(sx, sy, 1, sx, sy, sz * 2.4)
+    sparkHalo.addColorStop(0, col)
+    sparkHalo.addColorStop(0.5, `${heroColor}55`)
+    sparkHalo.addColorStop(1, 'transparent')
+    ctx.fillStyle = sparkHalo
+    ctx.fillRect(sx - sz * 2.5, sy - sz * 2.5, sz * 5, sz * 5)
+    ctx.restore()
     ctx.fillStyle = '#04141a'
     ctx.fillRect(sx - sz - 2, sy - 4, (sz + 2) * 2 + 4, 8)
     ctx.fillRect(sx - 4, sy - sz - 2, 8, (sz + 2) * 2 + 4)
@@ -283,6 +291,11 @@ function drawHeroWithRimLight(
     ctx.drawImage(off, x + dx, y + dy, size, size)
   }
   ctx.globalAlpha = 1
+  ctx.shadowColor = rimColor
+  ctx.shadowBlur = 24
+  ctx.shadowOffsetX = 0
+  ctx.shadowOffsetY = 0
+  ctx.drawImage(sprite, x, y, size, size)
   ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
   ctx.shadowBlur = 12
   ctx.shadowOffsetX = 0
@@ -362,15 +375,25 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fillStyle = '#04141a'
   x.fillRect(0, 0, 1080, 1350)
 
+  x.save()
+  x.shadowColor = `${r.hero.color}99`
+  x.shadowBlur = 22
   const frameGrad = x.createLinearGradient(0, 0, 1080, 1350)
   frameGrad.addColorStop(0, theme.highlight)
-  frameGrad.addColorStop(0.28, theme.inner)
-  frameGrad.addColorStop(0.55, r.hero.color)
-  frameGrad.addColorStop(0.8, theme.outer)
+  frameGrad.addColorStop(0.2, r.hero.color)
+  frameGrad.addColorStop(0.42, '#5fe0c0')
+  frameGrad.addColorStop(0.62, r.hero.color)
+  frameGrad.addColorStop(0.82, theme.inner)
   frameGrad.addColorStop(1, theme.shadow)
   x.fillStyle = frameGrad
   roundRect(x, 14, 14, 1052, 1322, 26)
   x.fill()
+  x.restore()
+
+  x.strokeStyle = `${r.hero.color}cc`
+  x.lineWidth = 3
+  roundRect(x, 22, 22, 1036, 1306, 22)
+  x.stroke()
 
   x.strokeStyle = '#04141a'
   x.lineWidth = 6
@@ -447,7 +470,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
     Math.round(540 - spriteSize / 2),
     Math.round(heroCenterY - spriteSize / 2),
     spriteSize,
-    theme.highlight,
+    r.hero.color,
   )
 
   const starsStr = '★'.repeat(r.stars)
@@ -527,12 +550,12 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fillStyle = 'rgba(4, 20, 26, 0.94)'
   roundRect(x, 1012 - badgeW, 64, badgeW, 32, 8)
   x.fill()
-  x.strokeStyle = isAwakening ? '#ffd23f' : theme.inner
+  x.strokeStyle = isAwakening ? r.hero.color : theme.inner
   x.lineWidth = 3
   x.stroke()
   x.textAlign = 'center'
   x.textBaseline = 'middle'
-  x.fillStyle = isAwakening ? '#ffd23f' : theme.highlight
+  x.fillStyle = isAwakening ? r.hero.color : theme.highlight
   x.fillText(rarityLabel, 1012 - badgeW / 2, 81)
 
   drawEnergyOrb(x, dominant, 988, 134, 24, orbSprites[dominant])
@@ -554,7 +577,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   const spell = getClassSpell(r.hero.name)
   const spellName = (lang === 'en' ? spell.nameEn : spell.nameEs).toUpperCase()
   const spellCode = formatSpellCode(spell.tokens)
-  const sigY = 752
+  const sigY = 762
 
   x.fillStyle = 'rgba(4, 18, 26, 0.84)'
   roundRect(x, 68, sigY, 944, 120, 14)
@@ -596,11 +619,11 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fillStyle = '#eafff8'
   x.fillText(`${spellPower}`, 984, sigY + 82)
 
-  const statsY = sigY + 138
+  const statsY = sigY + 134
   x.fillStyle = 'rgba(4, 18, 26, 0.86)'
-  roundRect(x, 68, statsY, 944, 224, 16)
+  roundRect(x, 68, statsY, 944, 232, 16)
   x.fill()
-  x.strokeStyle = 'rgba(95, 224, 192, 0.42)'
+  x.strokeStyle = `${r.hero.color}66`
   x.lineWidth = 3
   x.stroke()
 
@@ -645,7 +668,22 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
     }
   })
 
-  const footerY = 1244
+  const footerY = 1226
+
+  // Capa Holo Sheen diagonal sutil sobre toda la carta
+  x.save()
+  roundRect(x, 34, 34, 1012, 1282, 18)
+  x.clip()
+  x.globalCompositeOperation = 'screen'
+  const holoSheen = x.createLinearGradient(120, 40, 960, 1310)
+  holoSheen.addColorStop(0, 'transparent')
+  holoSheen.addColorStop(0.32, `${r.hero.color}14`)
+  holoSheen.addColorStop(0.48, 'rgba(255, 255, 255, 0.08)')
+  holoSheen.addColorStop(0.54, 'rgba(95, 224, 192, 0.10)')
+  holoSheen.addColorStop(0.72, 'transparent')
+  x.fillStyle = holoSheen
+  x.fillRect(34, 34, 1012, 1282)
+  x.restore()
   x.imageSmoothingEnabled = false
   if (emblem) {
     x.drawImage(emblem, 68, footerY - 26, 40, 40)
