@@ -11,6 +11,7 @@ export function CharacterSheet({ r, summons }: { r: ReturnType<typeof calculate>
   const [lang] = useLang()
   const t = UI[lang]
   const tier = Math.min(4, r.hero.req.length)
+  const lvlTier = r.level >= 5 ? 'lvl-high' : r.level >= 3 ? 'lvl-mid' : 'lvl-low'
   return (
     <div className="tilt" onPointerMove={(e) => {
       const b = e.currentTarget.getBoundingClientRect()
@@ -20,11 +21,11 @@ export function CharacterSheet({ r, summons }: { r: ReturnType<typeof calculate>
       e.currentTarget.style.setProperty('--mx', `${x * 100}%`)
       e.currentTarget.style.setProperty('--my', `${y * 100}%`)
     }} onPointerLeave={(e) => e.currentTarget.removeAttribute('style')}>
-    <div key={summons} className={`card rarity-${tier} ${summons ? 'summon' : ''}`} style={{ '--c': r.hero.color, '--class-primary': r.hero.color, '--class-glow': `${r.hero.color}66`, '--rarity-accent': r.hero.color } as React.CSSProperties}>
+    <div key={summons} className={`card rarity-${tier} ${lvlTier} ${summons ? 'summon' : ''}`} style={{ '--c': r.hero.color, '--class-primary': r.hero.color, '--class-glow': `${r.hero.color}66`, '--rarity-accent': r.hero.color } as React.CSSProperties}>
       <div className="art">
         <Scene color={r.hero.color} branch={r.hero.req[0]} />
         {Array.from({ length: 10 }, (_, i) => <i key={i} className="spark" style={{ left: `${(i * 37) % 95}%`, animationDelay: `${i * 0.45}s` }} />)}
-        <span className="pixel absolute left-3 top-3 text-[10px]">{t.lvlShort} {r.level}</span>
+        <span className="pixel card-lvl absolute left-3 top-3 text-[10px]">{t.lvlShort} {r.level}</span>
         <span className="pixel rarity-badge absolute right-3 top-3 text-[8px]">{tRarity(tier, lang)}</span>
         <div className="float relative mt-6 w-[88%]"><Sprite color={r.hero.color} name={tClassName(r.hero.name, lang)} /></div>
         <div className="stars" aria-label={`${r.stars} de 5 estrellas`}>
