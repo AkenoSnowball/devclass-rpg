@@ -185,10 +185,11 @@ function drawCrispManifestation(
   dy: number,
   dw: number,
   dh: number,
+  lvlTier: "low" | "mid" | "high" = "mid",
 ) {
   ctx.save()
   ctx.imageSmoothingEnabled = false
-  ctx.filter = "blur(1.2px) saturate(118%) contrast(106%)"
+  ctx.filter = lvlTier === "low" ? "blur(1.2px) brightness(92%) saturate(108%)" : lvlTier === "mid" ? "blur(1.2px) saturate(118%) contrast(106%)" : "blur(1.1px) brightness(103%) saturate(122%) contrast(108%)"
   ctx.drawImage(img, dx - 6, dy - 6, dw + 12, dh + 12)
   ctx.filter = "none"
   ctx.restore()
@@ -202,6 +203,7 @@ function drawBehindStarbursts(
   theme: TcgFrameTheme,
   tier: number,
   compact = false,
+  lvlTier: "low" | "mid" | "high" = "mid",
 ) {
   ctx.save()
 
@@ -231,7 +233,8 @@ function drawBehindStarbursts(
     { dx: -176, dy: 128, sz: 6, col: theme.highlight },
     { dx: 182, dy: 118, sz: 6, col: '#5fe0c0' },
   ]
-  const visibleCount = Math.min(sparks.length, 4 + tier)
+  const baseCount = lvlTier === "low" ? 3 : lvlTier === "mid" ? 4 + tier : sparks.length
+  const visibleCount = Math.min(sparks.length, baseCount)
   for (let i = 0; i < visibleCount; i++) {
     const { dx, dy, sz, col } = sparks[i]
     const sx = Math.round(cx + dx * scale)
@@ -365,6 +368,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   const tier = Math.min(4, r.hero.req.length)
   const theme = getTcgTheme(tier)
   const dominant = getDominantBranch(r.points, r.hero.req)
+  const lvlTier: "low" | "mid" | "high" = r.level >= 5 ? "high" : r.level >= 3 ? "mid" : "low"
 
   const c = document.createElement('canvas')
   c.width = 1080
@@ -376,21 +380,37 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fillRect(0, 0, 1080, 1350)
 
   x.save()
-  x.shadowColor = `${r.hero.color}99`
-  x.shadowBlur = 22
+  if (lvlTier === "mid") {
+    x.shadowColor = "rgba(255, 210, 115, 0.36)"
+    x.shadowBlur = 16
+  } else if (lvlTier === "high") {
+    x.shadowColor = "rgba(255, 210, 63, 0.52)"
+    x.shadowBlur = 24
+  }
   const frameGrad = x.createLinearGradient(0, 0, 1080, 1350)
-  frameGrad.addColorStop(0, theme.highlight)
-  frameGrad.addColorStop(0.2, r.hero.color)
-  frameGrad.addColorStop(0.42, '#5fe0c0')
-  frameGrad.addColorStop(0.62, r.hero.color)
-  frameGrad.addColorStop(0.82, theme.inner)
-  frameGrad.addColorStop(1, theme.shadow)
+  if (lvlTier === "low") {
+    frameGrad.addColorStop(0, "#cbb682")
+    frameGrad.addColorStop(0.35, "#9c8554")
+    frameGrad.addColorStop(0.7, r.hero.color)
+    frameGrad.addColorStop(1, "#3b3222")
+  } else if (lvlTier === "mid") {
+    frameGrad.addColorStop(0, "#ffe49e")
+    frameGrad.addColorStop(0.3, "#d9a74a")
+    frameGrad.addColorStop(0.65, r.hero.color)
+    frameGrad.addColorStop(1, theme.shadow)
+  } else {
+    frameGrad.addColorStop(0, "#fff3b8")
+    frameGrad.addColorStop(0.22, "#ffd23f")
+    frameGrad.addColorStop(0.48, "#f59e0b")
+    frameGrad.addColorStop(0.74, r.hero.color)
+    frameGrad.addColorStop(1, "#78350f")
+  }
   x.fillStyle = frameGrad
   roundRect(x, 14, 14, 1052, 1322, 26)
   x.fill()
   x.restore()
 
-  x.strokeStyle = `${r.hero.color}cc`
+  x.strokeStyle = lvlTier === "high" ? "rgba(255, 241, 168, 0.85)" : lvlTier === "mid" ? "rgba(255, 210, 115, 0.55)" : "rgba(203, 182, 130, 0.4)"
   x.lineWidth = 3
   roundRect(x, 22, 22, 1036, 1306, 22)
   x.stroke()
@@ -408,7 +428,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fillRect(34, 34, 1012, 1282)
 
   if (manifestation) {
-    drawCrispManifestation(x, manifestation, 60, 35, 960, 1280)
+    drawCrispManifestation(x, manifestation, 60, 35, 960, 1280, lvlTier)
 
     const leftFade = x.createLinearGradient(34, 0, 88, 0)
     leftFade.addColorStop(0, '#04141a')
@@ -463,7 +483,7 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
 
   const heroCenterY = isAwakening ? 536 : actionSprite ? 448 : 436
   const spriteSize = isAwakening ? 352 : 464
-  drawBehindStarbursts(x, 540, heroCenterY, r.hero.color, theme, tier, isAwakening)
+  drawBehindStarbursts(x, 540, heroCenterY, r.hero.color, theme, tier, isAwakening, lvlTier)
   drawHeroWithRimLight(
     x,
     heroSprite,
@@ -561,18 +581,27 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   drawEnergyOrb(x, dominant, 988, 134, 24, orbSprites[dominant])
   x.textAlign = 'right'
   x.textBaseline = 'alphabetic'
+  x.save()
+  if (lvlTier === "high") {
+    x.shadowColor = "rgba(255, 210, 63, 0.72)"
+    x.shadowBlur = 12
+  } else if (lvlTier === "mid") {
+    x.shadowColor = "rgba(255, 210, 63, 0.35)"
+    x.shadowBlur = 6
+  }
   const lvlNum = String(r.level)
   x.font = '700 38px "Silkscreen", monospace'
   const lvlNumW = x.measureText(lvlNum).width
   x.lineWidth = 6
   x.strokeStyle = '#04141a'
   x.strokeText(lvlNum, 950, 146)
-  x.fillStyle = '#eafff8'
+  x.fillStyle = lvlTier === "high" ? '#fff3b8' : '#eafff8'
   x.fillText(lvlNum, 950, 146)
   x.font = '700 20px "Silkscreen", monospace'
   x.strokeText(t.lvlShort.toUpperCase(), 950 - lvlNumW - 8, 146)
   x.fillStyle = '#ffd23f'
   x.fillText(t.lvlShort.toUpperCase(), 950 - lvlNumW - 8, 146)
+  x.restore()
 
   const spell = getClassSpell(r.hero.name)
   const spellName = (lang === 'en' ? spell.nameEn : spell.nameEs).toUpperCase()
@@ -591,24 +620,27 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   x.fill()
 
   const costBranches: Array<Branch> = r.hero.req.length > 0 ? r.hero.req.slice(0, 2) : [dominant]
+  const orbStep = 34
+  const orbBaseX = 106
   costBranches.forEach((b, idx) => {
-    drawEnergyOrb(x, b, 112 + idx * 40, sigY + 60, 16, orbSprites[b])
+    drawEnergyOrb(x, b, orbBaseX + idx * orbStep, sigY + 60, 15, orbSprites[b])
   })
 
-  const codeStartX = 112 + costBranches.length * 40 + 12
+  const codeStartX = 186
+  const maxSpellTextW = 696
   x.textAlign = 'left'
   x.textBaseline = 'alphabetic'
   x.font = '700 13px "JetBrains Mono", monospace'
   x.fillStyle = '#5fe0c0bb'
-  x.fillText(lang === 'en' ? '// SIGNATURE_ABILITY' : '// HABILIDAD_FIRMA', codeStartX, sigY + 30)
+  x.fillText(lang === 'en' ? '// SIGNATURE_ABILITY' : '// HABILIDAD_FIRMA', codeStartX, sigY + 30, maxSpellTextW)
 
   x.font = '700 23px "Silkscreen", monospace'
   x.fillStyle = '#ffd23f'
-  x.fillText(spellName, codeStartX, sigY + 63, 580)
+  x.fillText(spellName, codeStartX, sigY + 63, maxSpellTextW)
 
   x.font = '600 20px "JetBrains Mono", monospace'
   x.fillStyle = '#5fe0c0'
-  x.fillText(`> ${spellCode}`, codeStartX, sigY + 98, 600)
+  x.fillText(`> ${spellCode}`, codeStartX, sigY + 98, maxSpellTextW)
 
   const spellPower = 20 + r.level * 5
   x.textAlign = 'right'
@@ -669,6 +701,21 @@ export async function cardBlob(r: ReturnType<typeof calculate>, _url: string) {
   })
 
   const footerY = 1226
+
+  if (lvlTier === "high") {
+    x.save()
+    roundRect(x, 34, 34, 1012, 1282, 18)
+    x.clip()
+    const foilBeam = x.createLinearGradient(160, 40, 920, 1310)
+    foilBeam.addColorStop(0, "transparent")
+    foilBeam.addColorStop(0.44, "transparent")
+    foilBeam.addColorStop(0.5, "rgba(255, 243, 184, 0.06)")
+    foilBeam.addColorStop(0.56, "transparent")
+    foilBeam.addColorStop(1, "transparent")
+    x.fillStyle = foilBeam
+    x.fillRect(34, 34, 1012, 1282)
+    x.restore()
+  }
 
 
   x.imageSmoothingEnabled = false
