@@ -176,10 +176,7 @@ function App() {
     }
   }
 
-  const shareLinkedIn = () => {
-    trackEvent('share_linkedin', { hero: r.hero.name })
-    window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url()), "_blank", "noopener,noreferrer")
-  }
+  const linkedInHref = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url())
 
   const jumpToCard = () => {
     handleSummon()
@@ -231,7 +228,7 @@ function App() {
               <button className="btn alt" onClick={() => image(false)}>{t.download}</button>
               <button className="btn alt" onClick={() => image(true)}>{t.send}</button>
               <button className="btn alt" onClick={share}>{t.copyLink}</button>
-              <button className="btn alt" onClick={shareLinkedIn}>LinkedIn</button>
+              <a className="btn alt inline-flex items-center justify-center" href={linkedInHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('share_linkedin', { hero: r.hero.name })}>LinkedIn</a>
               <button className="btn alt col-span-2" onClick={() => update(empty())}>{t.reset}</button>
             </div>
           )}
