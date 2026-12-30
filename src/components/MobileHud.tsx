@@ -10,7 +10,7 @@ export function MobileHud({ r, onJump }: { r: ReturnType<typeof calculate>; onJu
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="h-10 w-11 shrink-0">
-            <Sprite color={r.hero.color} name={tClassName(r.hero.name, lang)} />
+            <Sprite color={r.hero.color} name={r.hero.name} alt={tClassName(r.hero.name, lang)} />
           </div>
           <div className="min-w-0">
             <p className="pixel truncate text-[10px]" style={{ color: r.hero.color }}>{tClassName(r.hero.name, lang)}</p>
