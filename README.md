@@ -35,6 +35,13 @@
 
 ---
 
+
+### Arena PvE & Conjuros de Código
+
+| Duelo con Actos de Clase & VFX | Conjuro de Micro-Código (6 s) |
+| :---: | :---: |
+| <img src="docs/screenshots/combate.png" alt="Arena PvE Caballero Arcano" width="440" /> | <img src="docs/screenshots/combate2.jpeg" alt="Conjuro Filo Indexado" width="440" /> |
+
 ## Las 12 Clases
 
 | Aprendiz | Mago | Guerrero | Alquimista | Ingeniero | Paladín |
