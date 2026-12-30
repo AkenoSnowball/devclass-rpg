@@ -10,6 +10,12 @@ const listeners = new Set<() => void>()
 
 export function detectLang(): Lang {
   try {
+    if (typeof location !== 'undefined') {
+      const fromUrl = new URLSearchParams(location.search).get('lang')?.toLowerCase()
+      if (fromUrl === 'en' || fromUrl === 'es') return fromUrl
+    }
+  } catch {}
+  try {
     const saved = localStorage.getItem(KEY)
     if (saved === 'en' || saved === 'es') return saved
   } catch {}
