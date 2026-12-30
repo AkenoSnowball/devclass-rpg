@@ -7,10 +7,10 @@ const slugify = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
 
 const RARITY_STYLES = [
-  { es: 'COMÚN', en: 'COMMON', outer: '#64748b', inner: '#94a3b8', glow: '#334155' },
+  { es: 'COMUN', en: 'COMMON', outer: '#64748b', inner: '#94a3b8', glow: '#334155' },
   { es: 'RARA', en: 'RARE', outer: '#2563eb', inner: '#38bdf8', glow: '#1d4ed8' },
-  { es: 'ÉPICA', en: 'EPIC', outer: '#d97706', inner: '#ffd23f', glow: '#b45309' },
-  { es: 'MÍTICA', en: 'MYTHIC', outer: '#9333ea', inner: '#e879f9', glow: '#7e22ce' },
+  { es: 'EPICA', en: 'EPIC', outer: '#d97706', inner: '#ffd23f', glow: '#b45309' },
+  { es: 'MITICA', en: 'MYTHIC', outer: '#9333ea', inner: '#e879f9', glow: '#7e22ce' },
   { es: 'LEGENDARIA', en: 'LEGENDARY', outer: '#e11d48', inner: '#ffd23f', glow: '#be123c' },
 ]
 
@@ -67,7 +67,7 @@ export default {
       const displayName = lang === 'en' ? heroDef.nameEn : heroDef.name
       const displayMotto = lang === 'en' ? heroDef.mottoEn : heroDef.motto
       const levelText = lang === 'en' ? `LV ${level}` : `NV ${level}`
-      const starsText = '★'.repeat(stars) + '☆'.repeat(Math.max(0, 5 - stars))
+      const starsText = '*'.repeat(stars) + '-'.repeat(Math.max(0, 5 - stars))
       const ctaText = lang === 'en' ? 'Summon your dev class' : 'Invoca tu clase dev'
       const domainLabel = ['devclass-rpg', 'vercel', 'app'].join('.')
 
@@ -112,7 +112,7 @@ export default {
             height: 280,
             style: { width: '280px', height: '280px', objectFit: 'contain', imageRendering: 'pixelated' },
           })
-        : h('div', { style: { color: heroDef.color, fontSize: '130px', lineHeight: 1 } }, '★')
+        : h('div', { style: { color: heroDef.color, fontSize: '130px', lineHeight: 1 } }, '*')
 
       const root = h(
         'div',
@@ -190,7 +190,7 @@ export default {
                         fontWeight: 700,
                       },
                     },
-                    `${rarityLabel} · ${cardNo}`,
+                    `${rarityLabel} | ${cardNo}`,
                   ),
                 ),
                 h(
@@ -226,7 +226,7 @@ export default {
                   ),
                   h('div', { style: { color: '#ffd23f', fontSize: '28px', letterSpacing: '3px' } }, starsText),
                 ),
-                h('div', { style: { color: '#cbd5e1', fontSize: '20px', marginBottom: '20px' } }, `“${displayMotto}”`),
+                h('div', { style: { color: '#cbd5e1', fontSize: '20px', marginBottom: '20px' } }, `"${displayMotto}"`),
               ),
               h('div', { style: { display: 'flex', flexDirection: 'column' } }, ...statRows),
             ),
