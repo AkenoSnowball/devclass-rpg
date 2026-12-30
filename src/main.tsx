@@ -182,6 +182,18 @@ function App() {
     ? `I just summoned my developer class in DevClass RPG: ${heroTitle} (Lv ${r.level} ${heroStars}) ⚔️✨\n\nWhat developer class is your tech stack? Find out here 👇\n${url()}\n\n#DevClassRPG #SoftwareEngineering #WebDev`
     : `Acabo de invocar mi clase en DevClass RPG: ${heroTitle} (Nv ${r.level} ${heroStars}) ⚔️✨\n\n¿Qué clase de desarrollador eres según tu stack? Descúbrelo aquí 👇\n${url()}\n\n#DevClassRPG #DesarrolloWeb #Programacion`
   const linkedInHref = "https://www.linkedin.com/feed/?shareActive=true&text=" + encodeURIComponent(linkedInText)
+  const handleLinkedInClick = async () => {
+    trackEvent('share_linkedin', { hero: r.hero.name })
+    try {
+      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        const file = await cardBlob(r, url())
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })])
+        setMsg(lang === 'en' ? 'Card copied! Paste it with Ctrl+V on LinkedIn.' : '¡Carta copiada! Pégala con Ctrl+V en LinkedIn.')
+      }
+    } catch {
+      /* el enlace nativo abre LinkedIn igualmente */
+    }
+  }
 
   const jumpToCard = () => {
     handleSummon()
@@ -233,7 +245,7 @@ function App() {
               <button className="btn alt" onClick={() => image(false)}>{t.download}</button>
               <button className="btn alt" onClick={() => image(true)}>{t.send}</button>
               <button className="btn alt" onClick={share}>{t.copyLink}</button>
-              <a className="btn alt inline-flex items-center justify-center" href={linkedInHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('share_linkedin', { hero: r.hero.name })}>LinkedIn</a>
+              <a className="btn alt inline-flex items-center justify-center" href={linkedInHref} target="_blank" rel="noopener noreferrer" onClick={handleLinkedInClick}>LinkedIn</a>
               <button className="btn alt col-span-2" onClick={() => update(empty())}>{t.reset}</button>
             </div>
           )}
