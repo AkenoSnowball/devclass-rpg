@@ -186,8 +186,7 @@ function App() {
     trackEvent('share_linkedin', { hero: r.hero.name })
     try {
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
-        const file = await cardBlob(r, url())
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })])
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardBlob(r, url()) })])
         setMsg(lang === 'en' ? 'Card copied! Paste it with Ctrl+V on LinkedIn.' : '¡Carta copiada! Pégala con Ctrl+V en LinkedIn.')
       }
     } catch {
