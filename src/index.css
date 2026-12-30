@@ -125,3 +125,34 @@ h1.pixel{font-size:1.75rem;text-shadow:0 3px 0 #a86b00,0 0 20px #ffd23f99}
 .card.lvl-high .card-lvl{color:#fff3b8;text-shadow:0 0 10px rgba(255,210,63,.78),0 1px 0 #04141a}
 .card.lvl-high .art::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,243,184,.14) 50%,transparent 58%);animation:card-shimmer 7.5s ease-in-out infinite;pointer-events:none}
 @keyframes card-shimmer{0%,100%{transform:translateX(-45%)}50%{transform:translateX(45%)}}
+
+/* Coreografías y VFX variados por clase */
+.battle-dash-right{animation:battle-dash-right .36s cubic-bezier(.16,1,.3,1)}
+.battle-dash-left{animation:battle-dash-left .36s cubic-bezier(.16,1,.3,1)}
+.battle-cast-right{animation:battle-cast-right .45s ease-in-out}
+.battle-cast-left{animation:battle-cast-left .45s ease-in-out}
+.battle-slam-right{animation:battle-slam-right .44s cubic-bezier(.2,.9,.3,1.1)}
+.battle-slam-left{animation:battle-slam-left .44s cubic-bezier(.2,.9,.3,1.1)}
+.battle-heal-pulse{animation:battle-heal-pulse .48s ease-out}
+
+@keyframes battle-dash-right{0%{transform:translateX(0) skewX(0)}35%{transform:translateX(26px) skewX(-12deg) scale(1.08)}70%{transform:translateX(-4px) skewX(4deg)}100%{transform:translateX(0) skewX(0)}}
+@keyframes battle-dash-left{0%{transform:translateX(0) skewX(0)}35%{transform:translateX(-26px) skewX(12deg) scale(1.08)}70%{transform:translateX(4px) skewX(-4deg)}100%{transform:translateX(0) skewX(0)}}
+@keyframes battle-cast-right{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) translateX(6px) scale(1.1);filter:brightness(1.3)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes battle-cast-left{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) translateX(-6px) scale(1.1);filter:brightness(1.3)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes battle-slam-right{0%{transform:translate(0,0)}30%{transform:translate(8px,-16px) scale(1.08)}65%{transform:translate(18px,3px) scale(.96)}100%{transform:translate(0,0) scale(1)}}
+@keyframes battle-slam-left{0%{transform:translate(0,0)}30%{transform:translate(-8px,-16px) scale(1.08)}65%{transform:translate(-18px,3px) scale(.96)}100%{transform:translate(0,0) scale(1)}}
+@keyframes battle-heal-pulse{0%{transform:scale(1)}45%{transform:scale(1.12) translateY(-5px);filter:drop-shadow(0 0 10px #4ee6a8)}100%{transform:scale(1)}}
+
+.vfx-cross{animation:vfx-cross .48s ease-out forwards}
+.vfx-arc{animation:vfx-arc .52s ease-out forwards}
+.vfx-flask{animation:vfx-flask .58s ease-out forwards}
+.vfx-arrow{animation:vfx-arrow .42s cubic-bezier(.16,1,.3,1) forwards}
+.vfx-vortex{animation:vfx-vortex .65s ease-out forwards}
+.vfx-meteor{animation:vfx-meteor .55s cubic-bezier(.2,.9,.3,1) forwards}
+
+@keyframes vfx-cross{0%{opacity:0;transform:scale(.5) rotate(-12deg)}30%{opacity:1;transform:scale(1.15) rotate(0)}100%{opacity:0;transform:scale(1.3) rotate(10deg)}}
+@keyframes vfx-arc{0%{opacity:0;transform:scale(.4) rotate(-25deg)}35%{opacity:1;transform:scale(1.15) rotate(15deg)}100%{opacity:0;transform:scale(1.35) rotate(35deg)}}
+@keyframes vfx-flask{0%{opacity:0;transform:translateY(10px) scale(.5)}40%{opacity:1;transform:translateY(-4px) scale(1.1)}100%{opacity:0;transform:translateY(-18px) scale(1.25)}}
+@keyframes vfx-arrow{0%{opacity:0;transform:translateX(-28px) scale(.7)}40%{opacity:1;transform:translateX(2px) scale(1.1)}100%{opacity:0;transform:translateX(14px) scale(.9)}}
+@keyframes vfx-vortex{0%{opacity:0;transform:scale(.3) rotate(0deg)}45%{opacity:1;transform:scale(1.15) rotate(180deg)}100%{opacity:0;transform:scale(1.4) rotate(360deg)}}
+@keyframes vfx-meteor{0%{opacity:0;transform:translate(20px,-24px) scale(.6)}45%{opacity:1;transform:translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(-6px,6px) scale(1.4)}}
