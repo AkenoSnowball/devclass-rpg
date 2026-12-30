@@ -16,7 +16,8 @@ function readRawCode(): string {
 
 export function buildShareUrl(l: Levels, lang?: 'es' | 'en'): string {
   const suffix = lang === 'en' ? '&lang=en' : ''
-  return `${location.origin}/share?h=${encode(l)}${suffix}`
+  const origin = typeof location !== 'undefined' && location.origin === "https://devclass-rpg.vercel.app" ? location.origin : "https://devclass-rpg.vercel.app"
+  return `${origin}/share?h=${encode(l)}${suffix}`
 }
 
 export function load(): Levels {
