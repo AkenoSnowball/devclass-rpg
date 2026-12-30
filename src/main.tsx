@@ -176,7 +176,12 @@ function App() {
     }
   }
 
-  const linkedInHref = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url())
+  const heroTitle = tClassName(r.hero.name, lang)
+  const heroStars = '★'.repeat(r.stars)
+  const linkedInText = lang === 'en'
+    ? `I just summoned my developer class in DevClass RPG: ${heroTitle} (Lv ${r.level} ${heroStars}) ⚔️✨\n\nWhat developer class is your tech stack? Find out here 👇\n${url()}\n\n#DevClassRPG #SoftwareEngineering #WebDev`
+    : `Acabo de invocar mi clase en DevClass RPG: ${heroTitle} (Nv ${r.level} ${heroStars}) ⚔️✨\n\n¿Qué clase de desarrollador eres según tu stack? Descúbrelo aquí 👇\n${url()}\n\n#DevClassRPG #DesarrolloWeb #Programacion`
+  const linkedInHref = "https://www.linkedin.com/feed/?shareActive=true&text=" + encodeURIComponent(linkedInText)
 
   const jumpToCard = () => {
     handleSummon()
