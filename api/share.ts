@@ -28,6 +28,7 @@ export default {
           ? `${heroMotto} Discover what developer class you are.`
           : `${heroMotto} Descubre qué clase de desarrollador eres.`
       const langQuery = lang === 'en' ? '&lang=en' : ''
+      const shareUrl = `${url.origin}/share?h=${encodeURIComponent(code)}${langQuery}`
       const ogImg = `${url.origin}/api/og?h=${encodeURIComponent(code)}${langQuery}`
 
       const prevHtml = html
@@ -36,6 +37,7 @@ export default {
         .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
         .replace(/content="DevClass RPG: ¿qué clase de dev eres\?"/, `content="${title}"`)
         .replace(/content="Marca tus tecnologías e invoca tu héroe\."/, `content="${desc}"`)
+        .replace(/(property="og:url"\s+content=")[^"]*(")/, `$1${shareUrl}$2`)
         .replace(/(property="og:image"\s+content=")[^"]*(")/, `$1${ogImg}$2`)
 
       if (html === prevHtml || !html.includes(ogImg)) {
