@@ -100,7 +100,8 @@ const ROBED = ['Mago', 'Alquimista', 'Ilusionista', 'Leyenda']
 const slugify = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
 
-export function Sprite({ color, name }: { color: string; name: string }) {
+export function Sprite({ color, name, alt }: { color: string; name: string; alt?: string }) {
+  const label = alt ?? name
   const [useFallback, setUseFallback] = useState(false)
   const slug = slugify(name)
 
@@ -113,7 +114,7 @@ export function Sprite({ color, name }: { color: string; name: string }) {
       <img
         data-sprite
         src={`/assets/characters/${slug}.png`}
-        alt={name}
+        alt={label}
         onError={() => setUseFallback(true)}
         style={{ imageRendering: 'pixelated' }}
         className="mx-auto aspect-square w-full object-contain select-none"
@@ -166,7 +167,7 @@ export function Sprite({ color, name }: { color: string; name: string }) {
   )
 
   return (
-    <svg data-sprite viewBox="0 0 32 30" shapeRendering="crispEdges" className="w-full" role="img" aria-label={name}>
+    <svg data-sprite viewBox="0 0 32 30" shapeRendering="crispEdges" className="w-full" role="img" aria-label={label}>
       <ellipse cx="16" cy="27.5" rx="10" ry="1.4" fill="#000" opacity=".45" />
       {cells}
     </svg>

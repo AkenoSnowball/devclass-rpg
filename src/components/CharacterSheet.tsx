@@ -27,7 +27,7 @@ export function CharacterSheet({ r, summons }: { r: ReturnType<typeof calculate>
         {Array.from({ length: 10 }, (_, i) => <i key={i} className="spark" style={{ left: `${(i * 37) % 95}%`, animationDelay: `${i * 0.45}s` }} />)}
         <span className="pixel card-lvl absolute left-3 top-3 text-[10px]">{t.lvlShort} {r.level}</span>
         <span className="pixel rarity-badge absolute right-3 top-3 text-[8px]">{tRarity(tier, lang)}</span>
-        <div className="float relative mt-6 w-[88%]"><Sprite color={r.hero.color} name={tClassName(r.hero.name, lang)} /></div>
+        <div className="float relative mt-6 w-[88%]"><Sprite color={r.hero.color} name={r.hero.name} alt={tClassName(r.hero.name, lang)} /></div>
         <div className="stars" aria-label={`${r.stars} de 5 estrellas`}>
           {Array.from({ length: r.stars }, (_, i) => <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>★</span>)}
         </div>
