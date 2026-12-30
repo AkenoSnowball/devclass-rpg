@@ -30,6 +30,8 @@ export function load(): Levels {
   }
 }
 
+let urlSyncTimer: ReturnType<typeof setTimeout> | null = null
+
 export function save(l: Levels) {
   const code = encode(l)
   try {
@@ -37,11 +39,15 @@ export function save(l: Levels) {
   } catch {
     /* sin almacenamiento */
   }
-  try {
-    history.replaceState(null, '', `/?h=${code}`)
-  } catch {
-    /* vista restringida */
-  }
+  if (urlSyncTimer) clearTimeout(urlSyncTimer)
+  urlSyncTimer = setTimeout(() => {
+    urlSyncTimer = null
+    try {
+      history.replaceState(null, '', `/?h=${code}`)
+    } catch {
+      /* vista restringida */
+    }
+  }, 180)
 }
 
 export function loadOwn(): Levels {
